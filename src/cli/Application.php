@@ -19,7 +19,7 @@ use SebastianBergmann\Version;
 
 final class Application
 {
-    private const string VERSION       = '1.1';
+    private const string VERSION       = '1.1.0';
     private static string $pharVersion = '';
 
     /**
