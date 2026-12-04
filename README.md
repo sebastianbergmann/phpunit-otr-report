@@ -45,6 +45,8 @@ $ phpunit --log-otr /tmp/otr/run.xml
 
 The logfile records, among other things, how long each test took to run.
 
+Logfiles written by PHPUnit 13.2 and newer can be read. PHPUnit 13.5 and newer also record a receipt of the test run in the logfile: what was run (the versions of PHPUnit and PHP, the arguments, the XML configuration file, the random seed, ...) and how the test run ended (whether it completed, was stopped, was interrupted, or was not started, the shell exit code, the numbers of tests and issues, ...). Where this tool uses the receipt, this is noted below.
+
 ## Usage
 
 ### Listing the slowest tests
@@ -131,6 +133,22 @@ Memory    Test
 
 The option combines with `--above-mean`, which then lists the tests beyond the mean of the chosen metric.
 
+#### Test runs that did not complete
+
+When the logfile was written by PHPUnit 13.5 or newer and the test run did not complete, for instance because it was stopped by `--stop-on-failure`, was interrupted, or was not started, then a warning is printed: only the tests that were run can be listed.
+
+```
+$ otr-report slowest /tmp/otr/run.xml
+otr-report 1.1.0 by Sebastian Bergmann.
+
+Warning: The test run was stopped by --stop-on-failure
+
+ Time(s)  Test
+ -------  ----
+0.002255  PHPUnit\TestFixture\Basic\StatusTest::testFailure
+0.002028  PHPUnit\TestFixture\Basic\StatusTest::testSuccess
+```
+
 ### Generating a trend report
 
 The `otr-report trends` command reads all OTR XML logfiles in a directory and generates a single HTML report that visualizes how your test suite evolves across runs.
@@ -144,7 +162,14 @@ The generated HTML report includes:
 * The ten slowest tests of the most recent run, each with a sparkline of its runtime across all runs and the change relative to its first recorded runtime
 * A table of all runs, with their start time, total runtime, and number of tests
 
-The runs are ordered by their start time, which is read from the OTR XML logfiles.
+For runs that were logged by PHPUnit 13.5 or newer, the HTML report also includes:
+
+* The number of issues and the number of deprecations across all runs, as charts
+* The status (for instance `completed`, `stopped`, or `interrupted`), the shell exit code, the number of issues, and the version of PHPUnit of each run in the table of all runs
+
+A run that did not complete, for instance because it was stopped by `--stop-on-failure` or was interrupted, is marked in the table of all runs. Its total runtime and its number of tests are not charted, and it is not used as the most recent run: a run that ended early would otherwise look like a run that got faster.
+
+The runs are ordered by their start time, which is read from the OTR XML logfiles. The directory may contain logfiles written by different versions of PHPUnit.
 
 #### Example
 
@@ -179,6 +204,14 @@ The generated HTML report includes:
 * For each test: its status (`SUCCESSFUL`, `FAILED`, `ERRORED`, `ABORTED`, or `SKIPPED`), runtime, reason, throwable, and any reported issues such as `risky`
 
 Tests that did not pass are expanded by default; successful tests are collapsed. Clicking a class or method in the sidebar scrolls to its entry in the main pane.
+
+For a run that was logged by PHPUnit 13.5 or newer, the HTML report also includes the receipt of the run:
+
+* How the run ended (for instance `completed`, `stopped`, `interrupted`, or `not-started`) and why
+* The shell exit code, the duration, the versions of PHPUnit and PHP, the working directory, the arguments, the XML configuration file, the bootstrap scripts, the extensions, and the random seed
+* The numbers of assertions, incomplete tests, risky tests, and issues triggered by the test runner
+
+As with `otr-report slowest`, a warning is printed when the run did not complete.
 
 #### Example
 
