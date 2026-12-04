@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<ot:events xmlns="https://schemas.opentest4j.org/reporting/core/0.2.0" xmlns:ot="https://schemas.opentest4j.org/reporting/events/0.2.0" xmlns:p="https://schema.phpunit.de/otr/php/0.1.0" xmlns:pu="https://schema.phpunit.de/otr/phpunit/0.6.0">
+ <infrastructure>
+  <p:phpVersion>8.5.12</p:phpVersion>
+  <p:threadModel>NTS</p:threadModel>
+  <pu:randomSeed>12345</pu:randomSeed>
+  <pu:invocation version="13.5.1" workingDirectory="/path/to/project" time="2026-12-04T10:00:00.000000Z"/>
+ </infrastructure>
+ <ot:started id="0" name="PHPUnit" time="2026-12-04T10:00:00.000000Z"/>
+ <ot:finished id="0" time="2026-12-04T10:00:01.000000Z">
+  <attachments>
+   <pu:outcome status="completed" shellExitCode="0" time="2026-12-04T10:00:01.000000Z" duration="0.500">
+    <pu:tests run="0" assertions="0" errored="0" failed="0" skipped="0" incomplete="0" risky="0"/>
+    <pu:issuesTriggeredByTests errors="0" deprecations="0" notices="0" warnings="0" phpunitErrors="0" phpunitDeprecations="0" phpunitNotices="0" phpunitWarnings="0"/>
+    <pu:issuesTriggeredByTestRunner errors="0" deprecations="0" notices="0" warnings="0" phpunitErrors="0" phpunitDeprecations="0" phpunitNotices="0" phpunitWarnings="0"/>
+   </pu:outcome>
+  </attachments>
+ </ot:finished>
+</ot:events>

@@ -10,6 +10,7 @@
 namespace PHPUnit\OtrReport;
 
 use function array_key_exists;
+use function array_map;
 use function basename;
 use function count;
 use function libxml_clear_errors;
@@ -17,6 +18,7 @@ use function libxml_get_errors;
 use function libxml_use_internal_errors;
 use function mkdir;
 use function rmdir;
+use function str_repeat;
 use function sys_get_temp_dir;
 use function uniqid;
 use DateTimeImmutable;
@@ -27,9 +29,14 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(OtrReader::class)]
+#[UsesClass(Invocation::class)]
 #[UsesClass(Issue::class)]
+#[UsesClass(IssueCounts::class)]
 #[UsesClass(Metric::class)]
+#[UsesClass(Outcome::class)]
 #[UsesClass(PhptResult::class)]
+#[UsesClass(Receipt::class)]
+#[UsesClass(RunStatus::class)]
 #[UsesClass(SchemaValidationException::class)]
 #[UsesClass(SchemaVersion::class)]
 #[UsesClass(TestMethodResult::class)]
@@ -394,6 +401,7 @@ final class OtrReaderTest extends TestCase
         $run = (new OtrReader)->read($this->fixture('without-phpunit-namespace.xml'));
 
         $this->assertTrue($run->isEmpty());
+        $this->assertNull($run->receipt());
     }
 
     public function testReadsARealLogfileWrittenByPhpunit135(): void
@@ -418,6 +426,182 @@ final class OtrReaderTest extends TestCase
         foreach ($run->results() as $result) {
             $this->assertSame('default', $result->suite());
         }
+
+        $receipt = $run->receipt();
+
+        $this->assertNotNull($receipt);
+        $this->assertSame(1796378070, $receipt->randomSeed());
+        $this->assertSame('13.5.1', $receipt->invocation()->phpunitVersion());
+        $this->assertSame('8.6.0', $receipt->invocation()->phpVersion());
+        $this->assertSame('/path/to/phpunit/tests/end-to-end/logging/_files/status/phpunit.xml', $receipt->invocation()->configurationFile());
+        $this->assertSame(RunStatus::Completed, $receipt->outcome()->status());
+        $this->assertSame(2, $receipt->outcome()->shellExitCode());
+        $this->assertSame(13, $receipt->outcome()->testsRun());
+        $this->assertSame(3, $receipt->outcome()->issuesTriggeredByTestRunner()->total());
+    }
+
+    public function testReadsWhatWasRunFromTheReceiptOfATestRun(): void
+    {
+        $receipt = (new OtrReader)->read($this->fixture('receipt.xml'))->receipt();
+
+        $this->assertNotNull($receipt);
+        $this->assertSame(12345, $receipt->randomSeed());
+
+        $invocation = $receipt->invocation();
+
+        $this->assertSame('13.5.1', $invocation->phpunitVersion());
+        $this->assertSame('8.5.12', $invocation->phpVersion());
+        $this->assertSame('/path/to/project', $invocation->workingDirectory());
+        $this->assertSame(['--configuration', '/path/to/project/phpunit.xml', '--stop-on-failure', '--filter', "it's a test"], $invocation->arguments());
+        $this->assertSame('/path/to/project/phpunit.xml', $invocation->configurationFile());
+        $this->assertSame(str_repeat('b', 64), $invocation->configurationFileChecksum());
+        $this->assertSame(['/path/to/project/vendor/autoload.php', '/path/to/project/tests/bootstrap.php'], $invocation->bootstrapScripts());
+        $this->assertSame(['Vendor\\Extension', '/path/to/project/tools/extension.phar'], $invocation->extensions());
+        $this->assertSame('/path/to/phpunit.phar', $invocation->phar());
+        $this->assertSame(str_repeat('a', 64), $invocation->pharChecksum());
+    }
+
+    public function testReadsHowTheTestRunEndedFromTheReceiptOfATestRun(): void
+    {
+        $receipt = (new OtrReader)->read($this->fixture('receipt.xml'))->receipt();
+
+        $this->assertNotNull($receipt);
+
+        $outcome = $receipt->outcome();
+
+        $this->assertSame(RunStatus::Stopped, $outcome->status());
+        $this->assertSame('failure', $outcome->stoppedBy());
+        $this->assertNull($outcome->reason());
+        $this->assertSame(1, $outcome->shellExitCode());
+        $this->assertSame(0.75, $outcome->duration());
+        $this->assertSame(7, $outcome->testsRun());
+        $this->assertSame(6, $outcome->assertions());
+        $this->assertSame(5, $outcome->erroredTests());
+        $this->assertSame(4, $outcome->failedTests());
+        $this->assertSame(3, $outcome->skippedTests());
+        $this->assertSame(2, $outcome->incompleteTests());
+        $this->assertSame(1, $outcome->riskyTests());
+        $this->assertEquals(new IssueCounts(1, 2, 3, 4, 5, 6, 7, 8), $outcome->issuesTriggeredByTests());
+        $this->assertEquals(new IssueCounts(11, 12, 13, 14, 15, 16, 17, 18), $outcome->issuesTriggeredByTestRunner());
+    }
+
+    public function testReadsAReceiptThatDoesNotSayWhatIsOptional(): void
+    {
+        $receipt = (new OtrReader)->read($this->fixture('receipt-without-optional-parts.xml'))->receipt();
+
+        $this->assertNotNull($receipt);
+        $this->assertNull($receipt->randomSeed());
+        $this->assertNull($receipt->invocation()->phpVersion());
+        $this->assertSame([], $receipt->invocation()->arguments());
+        $this->assertSame('/path/to/project/phpunit.xml', $receipt->invocation()->configurationFile());
+        $this->assertNull($receipt->invocation()->configurationFileChecksum());
+        $this->assertSame([], $receipt->invocation()->bootstrapScripts());
+        $this->assertSame([], $receipt->invocation()->extensions());
+        $this->assertSame('/path/to/phpunit.phar', $receipt->invocation()->phar());
+        $this->assertNull($receipt->invocation()->pharChecksum());
+        $this->assertNull($receipt->outcome()->stoppedBy());
+        $this->assertNull($receipt->outcome()->reason());
+    }
+
+    public function testReadsAReceiptRegardlessOfTheNamespacePrefixesUsed(): void
+    {
+        $receipt = (new OtrReader)->read($this->fixture('receipt-prefixed.xml'))->receipt();
+
+        $this->assertNotNull($receipt);
+        $this->assertSame(12345, $receipt->randomSeed());
+        $this->assertSame('13.5.1', $receipt->invocation()->phpunitVersion());
+        $this->assertSame('8.5.12', $receipt->invocation()->phpVersion());
+        $this->assertSame(RunStatus::Completed, $receipt->outcome()->status());
+    }
+
+    public function testDoesNotReadAReceiptFromALogfileWrittenByPhpunit134(): void
+    {
+        $this->assertNull((new OtrReader)->read($this->fixture('status.xml'))->receipt());
+    }
+
+    public function testDoesNotReadAReceiptThatDoesNotSayHowTheTestRunEnded(): void
+    {
+        $this->assertNull((new OtrReader)->read($this->fixture('invocation-without-outcome.xml'))->receipt());
+    }
+
+    public function testDoesNotReadAReceiptThatDoesNotSayWhatWasRun(): void
+    {
+        $this->assertNull((new OtrReader)->read($this->fixture('outcome-without-invocation.xml'))->receipt());
+    }
+
+    public function testUsesTheStartOfTheTestRunRatherThanTheStartOfTheRootTestSuite(): void
+    {
+        $run = (new OtrReader)->read($this->fixture('receipt.xml'));
+
+        $this->assertEquals(new DateTimeImmutable('2026-12-04T10:00:00.000000Z'), $run->startedAt());
+    }
+
+    public function testPrefersTheResourceUsageOfTheRootTestSuiteOverTheDurationOfTheReceipt(): void
+    {
+        $run = (new OtrReader)->read($this->fixture('receipt.xml'));
+
+        $this->assertSame(0.5, $run->totalTime());
+    }
+
+    public function testAssociatesTestsOfALogfileWrittenByPhpunit135WithTheirConfiguredTestSuite(): void
+    {
+        $run = (new OtrReader)->read($this->fixture('receipt.xml'));
+
+        $this->assertSame('unit', $this->findByMethod($run, 'testOne')->suite());
+    }
+
+    public function testReadsALogfileOfATestRunThatWasNotStarted(): void
+    {
+        $run = (new OtrReader)->read($this->fixture('not-started.xml'));
+
+        $this->assertTrue($run->isEmpty());
+        $this->assertFalse($run->hasResults());
+        $this->assertSame(0.0, $run->totalTime());
+        $this->assertEquals(new DateTimeImmutable('2026-12-04T10:00:00.000000Z'), $run->startedAt());
+
+        $receipt = $run->receipt();
+
+        $this->assertNotNull($receipt);
+        $this->assertSame(RunStatus::NotStarted, $receipt->outcome()->status());
+        $this->assertSame('Cannot open bootstrap script "does-not-exist.php"', $receipt->outcome()->reason());
+        $this->assertSame(['does-not-exist.php'], $receipt->invocation()->bootstrapScripts());
+    }
+
+    public function testReadsALogfileOfATestRunThatDidNotReachItsEnd(): void
+    {
+        $run = (new OtrReader)->read($this->fixture('ended-prematurely.xml'));
+
+        $this->assertSame(['Vendor\\ExampleTest::testOne' => 0.1], $run->tests());
+        $this->assertSame(2, $run->resultCount());
+
+        $aborted = $this->findByMethod($run, 'testThatEndsThePhpProcess');
+
+        $this->assertSame(TestStatus::Aborted, $aborted->status());
+        $this->assertNull($aborted->time());
+        $this->assertSame('Fatal error: Premature end of PHP process when running Vendor\\ExampleTest::testThatEndsThePhpProcess.', $aborted->reason());
+        $this->assertTrue($run->isKnownToBeIncomplete());
+    }
+
+    public function testFallsBackToTheDurationOfTheReceiptWhenTheRootTestSuiteHasNoResourceUsage(): void
+    {
+        $run = (new OtrReader)->read($this->fixture('ended-prematurely.xml'));
+
+        $this->assertSame(1.234, $run->totalTime());
+    }
+
+    public function testReadsADirectoryOfLogfilesWrittenByDifferentVersionsOfPhpunit(): void
+    {
+        $runs = (new OtrReader)->readDirectory($this->fixture('runs-mixed'))->asArray();
+
+        $this->assertCount(3, $runs);
+        $this->assertSame(
+            ['a-phpunit-13.4.xml', 'b-phpunit-13.5-completed.xml', 'c-phpunit-13.5-interrupted.xml'],
+            array_map(static fn (TestRun $run): string => basename($run->file()), $runs),
+        );
+        $this->assertSame(
+            [false, false, true],
+            array_map(static fn (TestRun $run): bool => $run->isKnownToBeIncomplete(), $runs),
+        );
     }
 
     private function findByMethod(TestRun $run, string $methodName): TestMethodResult

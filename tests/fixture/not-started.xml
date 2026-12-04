@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<e:events xmlns="https://schemas.opentest4j.org/reporting/core/0.2.0" xmlns:e="https://schemas.opentest4j.org/reporting/events/0.2.0" xmlns:php="https://schema.phpunit.de/otr/php/0.1.0" xmlns:phpunit="https://schema.phpunit.de/otr/phpunit/0.6.0">
+ <infrastructure>
+  <hostName>example</hostName>
+  <userName>user</userName>
+  <operatingSystem>Linux</operatingSystem>
+  <php:phpVersion>8.5.12</php:phpVersion>
+  <php:threadModel>NTS</php:threadModel>
+  <phpunit:randomSeed>12345</phpunit:randomSeed>
+  <phpunit:invocation version="13.5.1" workingDirectory="/path/to/project" time="2026-12-04T10:00:00.000000Z">
+   <phpunit:argument>--bootstrap</phpunit:argument>
+   <phpunit:argument>does-not-exist.php</phpunit:argument>
+   <phpunit:bootstrap path="does-not-exist.php"/>
+  </phpunit:invocation>
+ </infrastructure>
+ <e:started id="0" name="PHPUnit" time="2026-12-04T10:00:00.000000Z"/>
+ <e:finished id="0" time="2026-12-04T10:00:00.010000Z">
+  <attachments>
+   <phpunit:outcome status="not-started" shellExitCode="2" time="2026-12-04T10:00:00.010000Z" duration="0.000">
+    <phpunit:reason>Cannot open bootstrap script &quot;does-not-exist.php&quot;</phpunit:reason>
+    <phpunit:tests run="0" assertions="0" errored="0" failed="0" skipped="0" incomplete="0" risky="0"/>
+    <phpunit:issuesTriggeredByTests errors="0" deprecations="0" notices="0" warnings="0" phpunitErrors="0" phpunitDeprecations="0" phpunitNotices="0" phpunitWarnings="0"/>
+    <phpunit:issuesTriggeredByTestRunner errors="0" deprecations="0" notices="0" warnings="0" phpunitErrors="0" phpunitDeprecations="0" phpunitNotices="0" phpunitWarnings="0"/>
+   </phpunit:outcome>
+  </attachments>
+ </e:finished>
+</e:events>

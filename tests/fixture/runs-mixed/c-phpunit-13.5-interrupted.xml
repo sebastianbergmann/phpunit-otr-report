@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<e:events xmlns="https://schemas.opentest4j.org/reporting/core/0.2.0" xmlns:e="https://schemas.opentest4j.org/reporting/events/0.2.0" xmlns:php="https://schema.phpunit.de/otr/php/0.1.0" xmlns:phpunit="https://schema.phpunit.de/otr/phpunit/0.6.0">
+ <infrastructure>
+  <php:phpVersion>8.5.12</php:phpVersion>
+  <php:threadModel>NTS</php:threadModel>
+  <phpunit:randomSeed>12345</phpunit:randomSeed>
+  <phpunit:invocation version="13.5.1" workingDirectory="/path/to/project" time="2026-04-04T10:00:00.000000Z"/>
+ </infrastructure>
+ <e:started id="0" name="PHPUnit" time="2026-04-04T10:00:00.000000Z"/>
+ <e:started id="1" parentId="0" name="suite" time="2026-04-04T10:00:00.100000Z"/>
+ <e:started id="2" parentId="1" name="test_x" time="2026-04-04T10:00:00.200000Z">
+  <sources>
+   <phpunit:methodSource className="Vendor\ExampleTest" methodName="test_x"/>
+  </sources>
+ </e:started>
+ <e:finished id="2" time="2026-04-04T10:00:00.500000Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.100000" memoryUsage="2000000" peakMemoryUsage="2000000" userCpuTime="0.150000" systemCpuTime="0.050000" cpuTime="0.200000"/>
+  </attachments>
+  <result status="SUCCESSFUL"/>
+ </e:finished>
+ <e:finished id="1" time="2026-04-04T10:00:03.000000Z">
+  <result status="ABORTED">
+   <reason>The test run was interrupted</reason>
+  </result>
+ </e:finished>
+ <e:finished id="0" time="2026-04-04T10:00:03.100000Z">
+  <attachments>
+   <phpunit:outcome status="interrupted" shellExitCode="130" time="2026-04-04T10:00:03.100000Z" duration="0.400">
+    <phpunit:tests run="1" assertions="1" errored="0" failed="0" skipped="0" incomplete="0" risky="0"/>
+    <phpunit:issuesTriggeredByTests errors="0" deprecations="1" notices="0" warnings="0" phpunitErrors="0" phpunitDeprecations="0" phpunitNotices="0" phpunitWarnings="0"/>
+    <phpunit:issuesTriggeredByTestRunner errors="0" deprecations="0" notices="0" warnings="0" phpunitErrors="0" phpunitDeprecations="0" phpunitNotices="0" phpunitWarnings="1"/>
+   </phpunit:outcome>
+  </attachments>
+ </e:finished>
+</e:events>

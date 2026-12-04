@@ -48,6 +48,7 @@ final readonly class OtrReader
         $xpath = new DOMXPath($dom);
         $xpath->registerNamespace('core', 'https://schemas.opentest4j.org/reporting/core/0.2.0');
         $xpath->registerNamespace('e', 'https://schemas.opentest4j.org/reporting/events/0.2.0');
+        $xpath->registerNamespace('php', 'https://schema.phpunit.de/otr/php/0.1.0');
         $xpath->registerNamespace('phpunit', $schemaVersion->namespace());
 
         $firstStarted = $this->queryFirst($xpath, '/e:events/e:started[1]');
@@ -55,6 +56,7 @@ final readonly class OtrReader
         assert($firstStarted instanceof DOMElement);
 
         $startedAt = new DateTimeImmutable($firstStarted->getAttribute('time'));
+        $receipt   = $this->receipt($xpath);
 
         /** @var array<string, string> $parentOf */
         $parentOf = [];
@@ -219,7 +221,7 @@ final readonly class OtrReader
         $times      = [];
         $cpuTimes   = [];
         $peakMemory = [];
-        $totalTime  = 0.0;
+        $totalTime  = null;
         $results    = [];
 
         $finishedNodes = $xpath->query('//e:finished');
@@ -312,7 +314,12 @@ final readonly class OtrReader
             }
         }
 
-        return new TestRun($file, $startedAt, $totalTime, $times, $cpuTimes, $peakMemory, $results);
+        // The root test suite of a test run that did not reach its end has no
+        // resource usage, and there is no root test suite when the test run
+        // was not started
+        $totalTime ??= $receipt?->outcome()->duration() ?? 0.0;
+
+        return new TestRun($file, $startedAt, $totalTime, $times, $cpuTimes, $peakMemory, $results, $receipt);
     }
 
     /**
@@ -361,6 +368,125 @@ final readonly class OtrReader
         if (!$valid) {
             throw new SchemaValidationException($file, $errors);
         }
+    }
+
+    /**
+     * The receipt of the test run: a logfile written by PHPUnit 13.5 or newer
+     * says what was run in its infrastructure element and how the test run
+     * ended in the event that finishes the node for the test run.
+     */
+    private function receipt(DOMXPath $xpath): ?Receipt
+    {
+        $invocation = $this->queryFirst($xpath, '/e:events/core:infrastructure/phpunit:invocation');
+        $outcome    = $this->queryFirst($xpath, '/e:events/e:finished/core:attachments/phpunit:outcome');
+
+        if ($invocation === null || $outcome === null) {
+            return null;
+        }
+
+        $randomSeed = $this->queryFirst($xpath, '/e:events/core:infrastructure/phpunit:randomSeed');
+
+        return new Receipt(
+            $randomSeed !== null ? (int) $randomSeed->textContent : null,
+            $this->invocation($xpath, $invocation),
+            $this->outcome($xpath, $outcome),
+        );
+    }
+
+    private function invocation(DOMXPath $xpath, DOMElement $invocation): Invocation
+    {
+        $phpVersion        = $this->queryFirst($xpath, '/e:events/core:infrastructure/php:phpVersion');
+        $configurationFile = $this->queryFirst($xpath, './phpunit:configurationFile', $invocation);
+        $phar              = $this->queryFirst($xpath, './phpunit:phar', $invocation);
+
+        return new Invocation(
+            $invocation->getAttribute('version'),
+            $phpVersion?->textContent,
+            $invocation->getAttribute('workingDirectory'),
+            $this->values($xpath, './phpunit:argument', $invocation),
+            $configurationFile?->getAttribute('path'),
+            $this->optionalAttribute($configurationFile, 'sha256'),
+            $this->values($xpath, './phpunit:bootstrap/@path', $invocation),
+            $this->values($xpath, './phpunit:extension/@className | ./phpunit:extension/@phar', $invocation),
+            $phar?->getAttribute('path'),
+            $this->optionalAttribute($phar, 'sha256'),
+        );
+    }
+
+    private function outcome(DOMXPath $xpath, DOMElement $outcome): Outcome
+    {
+        $status = RunStatus::from($outcome->getAttribute('status'));
+        $reason = $this->queryFirst($xpath, './phpunit:reason', $outcome)?->textContent;
+        $tests  = $this->queryFirst($xpath, './phpunit:tests', $outcome);
+
+        assert($tests instanceof DOMElement);
+
+        return new Outcome(
+            $status,
+            $this->optionalAttribute($outcome, 'stoppedBy'),
+            $reason !== null && $reason !== '' ? $reason : null,
+            (int) $outcome->getAttribute('shellExitCode'),
+            (float) $outcome->getAttribute('duration'),
+            (int) $tests->getAttribute('run'),
+            (int) $tests->getAttribute('assertions'),
+            (int) $tests->getAttribute('errored'),
+            (int) $tests->getAttribute('failed'),
+            (int) $tests->getAttribute('skipped'),
+            (int) $tests->getAttribute('incomplete'),
+            (int) $tests->getAttribute('risky'),
+            $this->issueCounts($xpath, './phpunit:issuesTriggeredByTests', $outcome),
+            $this->issueCounts($xpath, './phpunit:issuesTriggeredByTestRunner', $outcome),
+        );
+    }
+
+    private function issueCounts(DOMXPath $xpath, string $expression, DOMElement $outcome): IssueCounts
+    {
+        $issueCounts = $this->queryFirst($xpath, $expression, $outcome);
+
+        assert($issueCounts instanceof DOMElement);
+
+        return new IssueCounts(
+            (int) $issueCounts->getAttribute('errors'),
+            (int) $issueCounts->getAttribute('deprecations'),
+            (int) $issueCounts->getAttribute('notices'),
+            (int) $issueCounts->getAttribute('warnings'),
+            (int) $issueCounts->getAttribute('phpunitErrors'),
+            (int) $issueCounts->getAttribute('phpunitDeprecations'),
+            (int) $issueCounts->getAttribute('phpunitNotices'),
+            (int) $issueCounts->getAttribute('phpunitWarnings'),
+        );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function values(DOMXPath $xpath, string $expression, DOMElement $context): array
+    {
+        $nodes = $xpath->query($expression, $context);
+
+        assert($nodes !== false);
+
+        $values = [];
+
+        foreach ($nodes as $node) {
+            $values[] = (string) $node->nodeValue;
+        }
+
+        return $values;
+    }
+
+    /**
+     * @return ?non-empty-string
+     */
+    private function optionalAttribute(?DOMElement $element, string $name): ?string
+    {
+        $value = $element?->getAttribute($name);
+
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        return $value;
     }
 
     private function hasSource(DOMXPath $xpath, DOMElement $node): bool

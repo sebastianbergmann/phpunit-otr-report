@@ -37,6 +37,7 @@ final readonly class TestRun
      * @var list<TestResult>
      */
     private array $results;
+    private ?Receipt $receipt;
 
     /**
      * @param array<non-empty-string, float> $times
@@ -44,7 +45,7 @@ final readonly class TestRun
      * @param array<non-empty-string, float> $peakMemory
      * @param list<TestResult>               $results
      */
-    public function __construct(string $file, DateTimeImmutable $startedAt, float $totalTime, array $times, array $cpuTimes, array $peakMemory, array $results = [])
+    public function __construct(string $file, DateTimeImmutable $startedAt, float $totalTime, array $times, array $cpuTimes, array $peakMemory, array $results = [], ?Receipt $receipt = null)
     {
         $this->file       = $file;
         $this->startedAt  = $startedAt;
@@ -53,6 +54,7 @@ final readonly class TestRun
         $this->cpuTimes   = $cpuTimes;
         $this->peakMemory = $peakMemory;
         $this->results    = $results;
+        $this->receipt    = $receipt;
     }
 
     public function file(): string
@@ -122,6 +124,23 @@ final readonly class TestRun
     public function hasResults(): bool
     {
         return $this->results !== [];
+    }
+
+    /**
+     * The receipt of the test run, which PHPUnit 13.5 and newer record.
+     */
+    public function receipt(): ?Receipt
+    {
+        return $this->receipt;
+    }
+
+    /**
+     * Whether the receipt of the test run says that not every selected test
+     * was run. Nothing is known about a test run without a receipt.
+     */
+    public function isKnownToBeIncomplete(): bool
+    {
+        return $this->receipt !== null && !$this->receipt->outcome()->status()->isCompleted();
     }
 
     /**

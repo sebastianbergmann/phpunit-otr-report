@@ -17,8 +17,13 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(TestRun::class)]
+#[UsesClass(Invocation::class)]
 #[UsesClass(Issue::class)]
+#[UsesClass(IssueCounts::class)]
 #[UsesClass(Metric::class)]
+#[UsesClass(Outcome::class)]
+#[UsesClass(Receipt::class)]
+#[UsesClass(RunStatus::class)]
 #[UsesClass(TestMethodResult::class)]
 #[UsesClass(TestResult::class)]
 #[UsesClass(TestStatus::class)]
@@ -143,6 +148,47 @@ final class TestRunTest extends TestCase
                 'SKIPPED'    => 0,
             ],
             $run->statusCounts(),
+        );
+    }
+
+    public function testHasNoReceiptByDefault(): void
+    {
+        $run = $this->createTestRun(null);
+
+        $this->assertNull($run->receipt());
+        $this->assertFalse($run->isKnownToBeIncomplete());
+    }
+
+    public function testExposesItsReceipt(): void
+    {
+        $receipt = $this->receipt(RunStatus::Completed);
+
+        $this->assertSame($receipt, $this->createTestRun($receipt)->receipt());
+    }
+
+    public function testIsNotKnownToBeIncompleteWhenItsReceiptSaysThatItCompleted(): void
+    {
+        $this->assertFalse($this->createTestRun($this->receipt(RunStatus::Completed))->isKnownToBeIncomplete());
+    }
+
+    public function testIsKnownToBeIncompleteWhenItsReceiptSaysThatItDidNotComplete(): void
+    {
+        $this->assertTrue($this->createTestRun($this->receipt(RunStatus::Stopped))->isKnownToBeIncomplete());
+        $this->assertTrue($this->createTestRun($this->receipt(RunStatus::Interrupted))->isKnownToBeIncomplete());
+        $this->assertTrue($this->createTestRun($this->receipt(RunStatus::NotStarted))->isKnownToBeIncomplete());
+    }
+
+    private function createTestRun(?Receipt $receipt): TestRun
+    {
+        return new TestRun('/path/to/logfile.xml', new DateTimeImmutable('2026-01-01T08:00:00.000000Z'), 1.5, [], [], [], [], $receipt);
+    }
+
+    private function receipt(RunStatus $status): Receipt
+    {
+        return new Receipt(
+            12345,
+            new Invocation('13.5.1', '8.5.12', '/path/to/project', [], null, null, [], [], null, null),
+            new Outcome($status, null, null, 0, 1.5, 1, 1, 0, 0, 0, 0, 0, new IssueCounts(0, 0, 0, 0, 0, 0, 0, 0), new IssueCounts(0, 0, 0, 0, 0, 0, 0, 0)),
         );
     }
 }

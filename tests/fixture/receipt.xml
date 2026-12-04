@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<e:events xmlns="https://schemas.opentest4j.org/reporting/core/0.2.0" xmlns:e="https://schemas.opentest4j.org/reporting/events/0.2.0" xmlns:php="https://schema.phpunit.de/otr/php/0.1.0" xmlns:phpunit="https://schema.phpunit.de/otr/phpunit/0.6.0">
+ <infrastructure>
+  <hostName>example</hostName>
+  <userName>user</userName>
+  <operatingSystem>Linux</operatingSystem>
+  <php:phpVersion>8.5.12</php:phpVersion>
+  <php:threadModel>NTS</php:threadModel>
+  <phpunit:randomSeed>12345</phpunit:randomSeed>
+  <phpunit:invocation version="13.5.1" workingDirectory="/path/to/project" time="2026-12-04T10:00:00.000000Z">
+   <phpunit:phar path="/path/to/phpunit.phar" sha256="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"/>
+   <phpunit:argument>--configuration</phpunit:argument>
+   <phpunit:argument>/path/to/project/phpunit.xml</phpunit:argument>
+   <phpunit:argument>--stop-on-failure</phpunit:argument>
+   <phpunit:argument>--filter</phpunit:argument>
+   <phpunit:argument>it's a test</phpunit:argument>
+   <phpunit:configurationFile path="/path/to/project/phpunit.xml" sha256="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"/>
+   <phpunit:bootstrap path="/path/to/project/vendor/autoload.php"/>
+   <phpunit:bootstrap path="/path/to/project/tests/bootstrap.php"/>
+   <phpunit:extension className="Vendor\Extension"/>
+   <phpunit:extension phar="/path/to/project/tools/extension.phar"/>
+  </phpunit:invocation>
+ </infrastructure>
+ <e:started id="0" name="PHPUnit" time="2026-12-04T10:00:00.000000Z"/>
+ <e:started id="1" parentId="0" name="/path/to/project/phpunit.xml" time="2026-12-04T10:00:00.100000Z"/>
+ <e:started id="2" parentId="1" name="unit" time="2026-12-04T10:00:00.200000Z"/>
+ <e:started id="3" parentId="2" name="Vendor\ExampleTest" time="2026-12-04T10:00:00.300000Z">
+  <sources>
+   <phpunit:classSource className="Vendor\ExampleTest"/>
+  </sources>
+ </e:started>
+ <e:started id="4" parentId="3" name="testOne" time="2026-12-04T10:00:00.400000Z">
+  <sources>
+   <phpunit:methodSource className="Vendor\ExampleTest" methodName="testOne"/>
+  </sources>
+ </e:started>
+ <e:finished id="4" time="2026-12-04T10:00:00.650000Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.250000" memoryUsage="2000000" peakMemoryUsage="2000000" userCpuTime="0.200000" systemCpuTime="0.050000" cpuTime="0.250000"/>
+  </attachments>
+  <result status="FAILED">
+   <reason>Failed asserting that false is true.</reason>
+  </result>
+ </e:finished>
+ <e:finished id="3" time="2026-12-04T10:00:00.700000Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.300000" memoryUsage="2000000" peakMemoryUsage="2000000" userCpuTime="0.250000" systemCpuTime="0.050000" cpuTime="0.300000"/>
+  </attachments>
+ </e:finished>
+ <e:finished id="2" time="2026-12-04T10:00:00.800000Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.400000" memoryUsage="2000000" peakMemoryUsage="2000000" userCpuTime="0.350000" systemCpuTime="0.050000" cpuTime="0.400000"/>
+  </attachments>
+ </e:finished>
+ <e:finished id="1" time="2026-12-04T10:00:00.900000Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.500000" memoryUsage="2000000" peakMemoryUsage="2000000" userCpuTime="0.450000" systemCpuTime="0.050000" cpuTime="0.500000"/>
+  </attachments>
+ </e:finished>
+ <e:finished id="0" time="2026-12-04T10:00:01.000000Z">
+  <attachments>
+   <phpunit:outcome status="stopped" stoppedBy="failure" shellExitCode="1" time="2026-12-04T10:00:01.000000Z" duration="0.750">
+    <phpunit:tests run="7" assertions="6" errored="5" failed="4" skipped="3" incomplete="2" risky="1"/>
+    <phpunit:issuesTriggeredByTests errors="1" deprecations="2" notices="3" warnings="4" phpunitErrors="5" phpunitDeprecations="6" phpunitNotices="7" phpunitWarnings="8"/>
+    <phpunit:issuesTriggeredByTestRunner errors="11" deprecations="12" notices="13" warnings="14" phpunitErrors="15" phpunitDeprecations="16" phpunitNotices="17" phpunitWarnings="18"/>
+   </phpunit:outcome>
+  </attachments>
+ </e:finished>
+</e:events>
