@@ -40,6 +40,8 @@ final readonly class SlowestCommand implements Command
             return 1;
         }
 
+        fwrite(STDERR, (new IncompleteRunWarning)->render($run));
+
         if ($run->isEmpty()) {
             fwrite(STDERR, 'No tests found in ' . $file . PHP_EOL);
 

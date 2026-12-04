@@ -43,6 +43,8 @@ final readonly class ResultsCommand implements Command
             return 1;
         }
 
+        fwrite(STDERR, (new IncompleteRunWarning)->render($run));
+
         if (!$run->hasResults()) {
             fwrite(STDERR, 'No test results found in ' . $file . PHP_EOL);
 
