@@ -31,12 +31,14 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Metric::class)]
 #[UsesClass(PhptResult::class)]
 #[UsesClass(SchemaValidationException::class)]
+#[UsesClass(SchemaVersion::class)]
 #[UsesClass(TestMethodResult::class)]
 #[UsesClass(TestResult::class)]
 #[UsesClass(TestRun::class)]
 #[UsesClass(TestRunCollection::class)]
 #[UsesClass(TestStatus::class)]
 #[UsesClass(Throwable::class)]
+#[UsesClass(UnsupportedSchemaVersionException::class)]
 #[TestDox('OtrReader')]
 #[Small]
 final class OtrReaderTest extends TestCase
@@ -376,6 +378,45 @@ final class OtrReaderTest extends TestCase
             $this->assertSame(0, $collection->count());
         } finally {
             rmdir($directory);
+        }
+    }
+
+    public function testRejectsALogfileThatUsesAVersionOfTheSchemaThatIsNotSupported(): void
+    {
+        $this->expectException(UnsupportedSchemaVersionException::class);
+        $this->expectExceptionMessageIsOrContains('unsupported-version.xml uses version 9.9.9 of the schema');
+
+        (new OtrReader)->read($this->fixture('unsupported-version.xml'));
+    }
+
+    public function testReadsALogfileThatDoesNotDeclareANamespaceForThePhpunitSpecificParts(): void
+    {
+        $run = (new OtrReader)->read($this->fixture('without-phpunit-namespace.xml'));
+
+        $this->assertTrue($run->isEmpty());
+    }
+
+    public function testReadsARealLogfileWrittenByPhpunit135(): void
+    {
+        $run = (new OtrReader)->read($this->fixture('status-0.6.0.xml'));
+
+        $this->assertEquals(new DateTimeImmutable('2026-12-04T09:54:30.478431Z'), $run->startedAt());
+        $this->assertSame(12, $run->testCount());
+        $this->assertSame(13, $run->resultCount());
+        $this->assertEqualsWithDelta(0.022509723, $run->totalTime(), 1e-9);
+        $this->assertSame(
+            [
+                'SUCCESSFUL' => 4,
+                'FAILED'     => 2,
+                'ERRORED'    => 2,
+                'ABORTED'    => 2,
+                'SKIPPED'    => 3,
+            ],
+            $run->statusCounts(),
+        );
+
+        foreach ($run->results() as $result) {
+            $this->assertSame('default', $result->suite());
         }
     }
 

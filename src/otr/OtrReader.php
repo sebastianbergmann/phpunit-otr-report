@@ -24,28 +24,37 @@ use DOMXPath;
 final readonly class OtrReader
 {
     /**
+     * The id of the node for the root test suite. A logfile written by
+     * PHPUnit 13.5 or newer nests this node in the node for the test run and
+     * has no such node when no test suite was started.
+     */
+    private const string ROOT_TEST_SUITE_ID = '1';
+
+    /**
      * @param non-empty-string $file
      *
      * @throws SchemaValidationException
+     * @throws UnsupportedSchemaVersionException
      */
     public function read(string $file): TestRun
     {
         $dom = new DOMDocument;
         $dom->load($file);
 
-        $this->validate($dom, $file);
+        $schemaVersion = SchemaVersion::fromDocument($dom, $file);
+
+        $this->validate($dom, $file, $schemaVersion);
 
         $xpath = new DOMXPath($dom);
         $xpath->registerNamespace('core', 'https://schemas.opentest4j.org/reporting/core/0.2.0');
         $xpath->registerNamespace('e', 'https://schemas.opentest4j.org/reporting/events/0.2.0');
-        $xpath->registerNamespace('phpunit', 'https://schema.phpunit.de/otr/phpunit/0.2.0');
+        $xpath->registerNamespace('phpunit', $schemaVersion->namespace());
 
-        $rootStarted = $this->queryFirst($xpath, '/e:events/e:started[@id="1"]');
+        $firstStarted = $this->queryFirst($xpath, '/e:events/e:started[1]');
 
-        assert($rootStarted instanceof DOMElement);
+        assert($firstStarted instanceof DOMElement);
 
-        $rootId    = $rootStarted->getAttribute('id');
-        $startedAt = new DateTimeImmutable($rootStarted->getAttribute('time'));
+        $startedAt = new DateTimeImmutable($firstStarted->getAttribute('time'));
 
         /** @var array<string, string> $parentOf */
         $parentOf = [];
@@ -67,10 +76,10 @@ final readonly class OtrReader
                 $parentOf[$nodeId] = $parentId;
             }
 
-            // A configured test suite is a direct child of the root event that
-            // carries no source of its own (unlike test classes, methods, or
+            // A configured test suite is a direct child of the root test suite
+            // that carries no source of its own (unlike test classes, methods, or
             // PHPT files, which all reference a source).
-            if ($parentId === $rootId && !$this->hasSource($xpath, $node)) {
+            if ($parentId === self::ROOT_TEST_SUITE_ID && !$this->hasSource($xpath, $node)) {
                 $name = $node->getAttribute('name');
 
                 if ($name !== '') {
@@ -228,7 +237,7 @@ final readonly class OtrReader
             if ($usage instanceof DOMElement) {
                 $time = (float) $usage->getAttribute('time');
 
-                if ($id === '1') {
+                if ($id === self::ROOT_TEST_SUITE_ID) {
                     $totalTime = $time;
                 } elseif (isset($tests[$id])) {
                     $name              = $tests[$id]['name'];
@@ -308,6 +317,7 @@ final readonly class OtrReader
 
     /**
      * @throws SchemaValidationException
+     * @throws UnsupportedSchemaVersionException
      */
     public function readDirectory(string $directory): TestRunCollection
     {
@@ -338,11 +348,11 @@ final readonly class OtrReader
     /**
      * @throws SchemaValidationException
      */
-    private function validate(DOMDocument $dom, string $file): void
+    private function validate(DOMDocument $dom, string $file, SchemaVersion $schemaVersion): void
     {
         $previousUseInternalErrors = libxml_use_internal_errors(true);
 
-        $valid  = $dom->schemaValidate(__DIR__ . '/../../schema/otr.xsd');
+        $valid  = $dom->schemaValidate($schemaVersion->schemaFile());
         $errors = libxml_get_errors();
 
         libxml_clear_errors();

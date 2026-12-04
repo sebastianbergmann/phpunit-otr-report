@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(OtrReader::class)]
 #[UsesClass(PhptResult::class)]
 #[UsesClass(SchemaValidationException::class)]
+#[UsesClass(SchemaVersion::class)]
 #[UsesClass(TestMethodResult::class)]
 #[UsesClass(TestResult::class)]
 #[UsesClass(TestRun::class)]

@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<e:events xmlns="https://schemas.opentest4j.org/reporting/core/0.2.0" xmlns:e="https://schemas.opentest4j.org/reporting/events/0.2.0">
+ <e:started id="1" name="suite" time="2026-12-04T10:00:00.000000Z"/>
+ <e:finished id="1" time="2026-12-04T10:00:01.000000Z"/>
+</e:events>

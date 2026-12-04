@@ -1,0 +1,342 @@
+<?xml version="1.0"?>
+<e:events xmlns="https://schemas.opentest4j.org/reporting/core/0.2.0" xmlns:e="https://schemas.opentest4j.org/reporting/events/0.2.0" xmlns:php="https://schema.phpunit.de/otr/php/0.1.0" xmlns:phpunit="https://schema.phpunit.de/otr/phpunit/0.6.0">
+ <infrastructure>
+  <hostName>fedora</hostName>
+  <userName>sb</userName>
+  <operatingSystem>Linux fedora 7.3.6-300.fc45.x86_64 #1 SMP PREEMPT_DYNAMIC Mon Nov 23 18:24:22 UTC 2026 x86_64</operatingSystem>
+  <php:phpVersion>8.6.0</php:phpVersion>
+  <php:threadModel>NTS</php:threadModel>
+  <phpunit:randomSeed>1796378070</phpunit:randomSeed>
+  <phpunit:invocation version="13.5.1" workingDirectory="/path/to/phpunit-otr-report" time="2026-12-04T09:54:30.478431Z">
+   <phpunit:argument>--do-not-cache-result</phpunit:argument>
+   <phpunit:argument>--do-not-record-test-run-history</phpunit:argument>
+   <phpunit:argument>--configuration</phpunit:argument>
+   <phpunit:argument>/path/to/phpunit/tests/end-to-end/logging/_files/status/phpunit.xml</phpunit:argument>
+   <phpunit:argument>--no-output</phpunit:argument>
+   <phpunit:argument>--log-otr</phpunit:argument>
+   <phpunit:argument>/path/to/logfile.xml</phpunit:argument>
+   <phpunit:configurationFile path="/path/to/phpunit/tests/end-to-end/logging/_files/status/phpunit.xml" sha256="f1c69bb3e20e9cab952dd103a2838c7e89fe6fa5a1ceb5b7b9c912d7a0316cd6"/>
+  </phpunit:invocation>
+ </infrastructure>
+ <e:started id="0" name="PHPUnit" time="2026-12-04T09:54:30.478431Z"/>
+ <e:started id="1" parentId="0" name="/path/to/phpunit/tests/end-to-end/logging/_files/status/phpunit.xml" time="2026-12-04T09:54:30.499665Z"/>
+ <e:started id="2" parentId="1" name="default" time="2026-12-04T09:54:30.500126Z"/>
+ <e:started id="3" parentId="2" name="PHPUnit\TestFixture\Basic\StatusTest" time="2026-12-04T09:54:30.500594Z">
+  <metadata>
+   <phpunit:testDox prettifiedClassName="Test result status with and without message"/>
+  </metadata>
+  <sources>
+   <fileSource path="/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php">
+    <filePosition line="23"/>
+   </fileSource>
+   <phpunit:classSource className="PHPUnit\TestFixture\Basic\StatusTest"/>
+  </sources>
+ </e:started>
+ <e:started id="4" parentId="3" name="testSuccess" time="2026-12-04T09:54:30.502701Z">
+  <metadata>
+   <phpunit:testDox prettifiedMethodName="Success"/>
+  </metadata>
+  <sources>
+   <fileSource path="/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php">
+    <filePosition line="25"/>
+   </fileSource>
+   <phpunit:methodSource className="PHPUnit\TestFixture\Basic\StatusTest" methodName="testSuccess"/>
+  </sources>
+ </e:started>
+ <e:finished id="4" time="2026-12-04T09:54:30.504692Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.002027709" memoryUsage="7699824" peakMemoryUsage="7766328" userCpuTime="0.001145000" systemCpuTime="0.000853000" cpuTime="0.001998000"/>
+   <phpunit:assertions count="1"/>
+  </attachments>
+  <result status="SUCCESSFUL"/>
+ </e:finished>
+ <e:started id="5" parentId="3" name="testFailure" time="2026-12-04T09:54:30.505603Z">
+  <metadata>
+   <phpunit:testDox prettifiedMethodName="Failure"/>
+  </metadata>
+  <sources>
+   <fileSource path="/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php">
+    <filePosition line="32"/>
+   </fileSource>
+   <phpunit:methodSource className="PHPUnit\TestFixture\Basic\StatusTest" methodName="testFailure"/>
+  </sources>
+ </e:started>
+ <e:finished id="5" time="2026-12-04T09:54:30.507788Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.002254882" memoryUsage="7917272" peakMemoryUsage="7919584" userCpuTime="0.000471000" systemCpuTime="0.001780000" cpuTime="0.002251000"/>
+   <phpunit:assertions count="1"/>
+  </attachments>
+  <result status="FAILED">
+   <reason>Failed asserting that false is true.</reason>
+   <phpunit:throwable type="PHPUnit\Framework\ExpectationFailedException" assertionError="true"><![CDATA[Failed asserting that false is true.
+
+/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php:34
+]]></phpunit:throwable>
+  </result>
+ </e:finished>
+ <e:started id="6" parentId="3" name="testError" time="2026-12-04T09:54:30.508407Z">
+  <metadata>
+   <phpunit:testDox prettifiedMethodName="Error"/>
+  </metadata>
+  <sources>
+   <fileSource path="/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php">
+    <filePosition line="37"/>
+   </fileSource>
+   <phpunit:methodSource className="PHPUnit\TestFixture\Basic\StatusTest" methodName="testError"/>
+  </sources>
+ </e:started>
+ <e:finished id="6" time="2026-12-04T09:54:30.509682Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.001334356" memoryUsage="8013328" peakMemoryUsage="8015640" userCpuTime="0.001321000" systemCpuTime="0.000000000" cpuTime="0.001321000"/>
+   <phpunit:assertions count="0"/>
+  </attachments>
+  <result status="ERRORED">
+   <reason></reason>
+   <phpunit:throwable type="RuntimeException" assertionError="false"><![CDATA[RuntimeException: 
+
+/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php:39
+]]></phpunit:throwable>
+  </result>
+ </e:finished>
+ <e:started id="7" parentId="3" name="testIncomplete" time="2026-12-04T09:54:30.510222Z">
+  <metadata>
+   <phpunit:testDox prettifiedMethodName="Incomplete"/>
+  </metadata>
+  <sources>
+   <fileSource path="/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php">
+    <filePosition line="42"/>
+   </fileSource>
+   <phpunit:methodSource className="PHPUnit\TestFixture\Basic\StatusTest" methodName="testIncomplete"/>
+  </sources>
+ </e:started>
+ <e:finished id="7" time="2026-12-04T09:54:30.511537Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.001327990" memoryUsage="8046528" peakMemoryUsage="8079992" userCpuTime="0.001315000" systemCpuTime="0.000000000" cpuTime="0.001315000"/>
+   <phpunit:assertions count="0"/>
+  </attachments>
+  <result status="ABORTED">
+   <reason></reason>
+   <phpunit:throwable type="PHPUnit\Framework\IncompleteTestError" assertionError="false"><![CDATA[
+/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php:44
+]]></phpunit:throwable>
+  </result>
+ </e:finished>
+ <e:started id="8" parentId="3" name="testSkipped" time="2026-12-04T09:54:30.512078Z">
+  <metadata>
+   <phpunit:testDox prettifiedMethodName="Skipped"/>
+  </metadata>
+  <sources>
+   <fileSource path="/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php">
+    <filePosition line="47"/>
+   </fileSource>
+   <phpunit:methodSource className="PHPUnit\TestFixture\Basic\StatusTest" methodName="testSkipped"/>
+  </sources>
+ </e:started>
+ <e:finished id="8" time="2026-12-04T09:54:30.513169Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.001103709" memoryUsage="8050824" peakMemoryUsage="8086248" userCpuTime="0.001091000" systemCpuTime="0.000000000" cpuTime="0.001091000"/>
+   <phpunit:assertions count="0"/>
+  </attachments>
+  <result status="SKIPPED">
+   <reason></reason>
+  </result>
+ </e:finished>
+ <e:started id="9" parentId="3" name="testRisky" time="2026-12-04T09:54:30.513691Z">
+  <metadata>
+   <phpunit:testDox prettifiedMethodName="Risky"/>
+  </metadata>
+  <sources>
+   <fileSource path="/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php">
+    <filePosition line="52"/>
+   </fileSource>
+   <phpunit:methodSource className="PHPUnit\TestFixture\Basic\StatusTest" methodName="testRisky"/>
+  </sources>
+ </e:started>
+ <e:reported id="9" time="2026-12-04T09:54:30.514099Z">
+  <attachments>
+   <phpunit:issue type="risky" message="This test did not perform any assertions"/>
+  </attachments>
+ </e:reported>
+ <e:finished id="9" time="2026-12-04T09:54:30.514213Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.000539317" memoryUsage="8052768" peakMemoryUsage="8069520" userCpuTime="0.000324000" systemCpuTime="0.000219000" cpuTime="0.000543000"/>
+   <phpunit:assertions count="0"/>
+  </attachments>
+  <result status="SUCCESSFUL"/>
+ </e:finished>
+ <e:started id="10" parentId="3" name="testSuccessWithMessage" time="2026-12-04T09:54:30.514771Z">
+  <metadata>
+   <phpunit:testDox prettifiedMethodName="Success with message"/>
+  </metadata>
+  <sources>
+   <fileSource path="/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php">
+    <filePosition line="56"/>
+   </fileSource>
+   <phpunit:methodSource className="PHPUnit\TestFixture\Basic\StatusTest" methodName="testSuccessWithMessage"/>
+  </sources>
+ </e:started>
+ <e:finished id="10" time="2026-12-04T09:54:30.515189Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.000438352" memoryUsage="8054488" peakMemoryUsage="8072968" userCpuTime="0.000438000" systemCpuTime="0.000000000" cpuTime="0.000438000"/>
+   <phpunit:assertions count="1"/>
+  </attachments>
+  <result status="SUCCESSFUL"/>
+ </e:finished>
+ <e:started id="11" parentId="3" name="testFailureWithMessage" time="2026-12-04T09:54:30.515676Z">
+  <metadata>
+   <phpunit:testDox prettifiedMethodName="Failure with message"/>
+  </metadata>
+  <sources>
+   <fileSource path="/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php">
+    <filePosition line="61"/>
+   </fileSource>
+   <phpunit:methodSource className="PHPUnit\TestFixture\Basic\StatusTest" methodName="testFailureWithMessage"/>
+  </sources>
+ </e:started>
+ <e:finished id="11" time="2026-12-04T09:54:30.517059Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.001392179" memoryUsage="8078544" peakMemoryUsage="8106328" userCpuTime="0.001381000" systemCpuTime="0.000000000" cpuTime="0.001381000"/>
+   <phpunit:assertions count="1"/>
+  </attachments>
+  <result status="FAILED">
+   <reason>failure with custom message
+Failed asserting that false is true.</reason>
+   <phpunit:throwable type="PHPUnit\Framework\ExpectationFailedException" assertionError="true"><![CDATA[failure with custom message
+Failed asserting that false is true.
+
+/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php:63
+]]></phpunit:throwable>
+  </result>
+ </e:finished>
+ <e:started id="12" parentId="3" name="testErrorWithMessage" time="2026-12-04T09:54:30.517392Z">
+  <metadata>
+   <phpunit:testDox prettifiedMethodName="Error with message"/>
+  </metadata>
+  <sources>
+   <fileSource path="/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php">
+    <filePosition line="66"/>
+   </fileSource>
+   <phpunit:methodSource className="PHPUnit\TestFixture\Basic\StatusTest" methodName="testErrorWithMessage"/>
+  </sources>
+ </e:started>
+ <e:finished id="12" time="2026-12-04T09:54:30.518208Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.000818762" memoryUsage="8074784" peakMemoryUsage="8109328" userCpuTime="0.000607000" systemCpuTime="0.000204000" cpuTime="0.000811000"/>
+   <phpunit:assertions count="0"/>
+  </attachments>
+  <result status="ERRORED">
+   <reason>error with custom message</reason>
+   <phpunit:throwable type="RuntimeException" assertionError="false"><![CDATA[RuntimeException: error with custom message
+
+/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php:68
+]]></phpunit:throwable>
+  </result>
+ </e:finished>
+ <e:started id="13" parentId="3" name="testIncompleteWithMessage" time="2026-12-04T09:54:30.518583Z">
+  <metadata>
+   <phpunit:testDox prettifiedMethodName="Incomplete with message"/>
+  </metadata>
+  <sources>
+   <fileSource path="/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php">
+    <filePosition line="71"/>
+   </fileSource>
+   <phpunit:methodSource className="PHPUnit\TestFixture\Basic\StatusTest" methodName="testIncompleteWithMessage"/>
+  </sources>
+ </e:started>
+ <e:finished id="13" time="2026-12-04T09:54:30.519353Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.000780630" memoryUsage="8073600" peakMemoryUsage="8114504" userCpuTime="0.000781000" systemCpuTime="0.000000000" cpuTime="0.000781000"/>
+   <phpunit:assertions count="0"/>
+  </attachments>
+  <result status="ABORTED">
+   <reason>incomplete with custom message</reason>
+   <phpunit:throwable type="PHPUnit\Framework\IncompleteTestError" assertionError="false"><![CDATA[incomplete with custom message
+
+/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php:73
+]]></phpunit:throwable>
+  </result>
+ </e:finished>
+ <e:started id="14" parentId="3" name="testSkippedByMetadata" time="2026-12-04T09:54:30.520053Z">
+  <metadata>
+   <phpunit:testDox prettifiedMethodName="Skipped by metadata"/>
+  </metadata>
+  <sources>
+   <fileSource path="/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php">
+    <filePosition line="77"/>
+   </fileSource>
+   <phpunit:methodSource className="PHPUnit\TestFixture\Basic\StatusTest" methodName="testSkippedByMetadata"/>
+  </sources>
+ </e:started>
+ <e:finished id="14" time="2026-12-04T09:54:30.520091Z">
+  <result status="SKIPPED">
+   <reason>PHP &gt; 9000 is required, but PHP 8.6.0 is being used.</reason>
+  </result>
+ </e:finished>
+ <e:started id="15" parentId="3" name="testSkippedWithMessage" time="2026-12-04T09:54:30.520525Z">
+  <metadata>
+   <phpunit:testDox prettifiedMethodName="Skipped with message"/>
+  </metadata>
+  <sources>
+   <fileSource path="/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php">
+    <filePosition line="81"/>
+   </fileSource>
+   <phpunit:methodSource className="PHPUnit\TestFixture\Basic\StatusTest" methodName="testSkippedWithMessage"/>
+  </sources>
+ </e:started>
+ <e:finished id="15" time="2026-12-04T09:54:30.521153Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.000670001" memoryUsage="8093960" peakMemoryUsage="8119640" userCpuTime="0.000692000" systemCpuTime="0.000000000" cpuTime="0.000692000"/>
+   <phpunit:assertions count="0"/>
+  </attachments>
+  <result status="SKIPPED">
+   <reason>skipped with custom message</reason>
+  </result>
+ </e:finished>
+ <e:started id="16" parentId="3" name="testRiskyWithMessage" time="2026-12-04T09:54:30.521473Z">
+  <metadata>
+   <phpunit:testDox prettifiedMethodName="Risky with message"/>
+  </metadata>
+  <sources>
+   <fileSource path="/path/to/phpunit/tests/end-to-end/logging/_files/status/tests/StatusTest.php">
+    <filePosition line="86"/>
+   </fileSource>
+   <phpunit:methodSource className="PHPUnit\TestFixture\Basic\StatusTest" methodName="testRiskyWithMessage"/>
+  </sources>
+ </e:started>
+ <e:reported id="16" time="2026-12-04T09:54:30.521717Z">
+  <attachments>
+   <phpunit:issue type="risky" message="This test did not perform any assertions"/>
+  </attachments>
+ </e:reported>
+ <e:finished id="16" time="2026-12-04T09:54:30.521791Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.000322499" memoryUsage="8095592" peakMemoryUsage="8112688" userCpuTime="0.000323000" systemCpuTime="0.000000000" cpuTime="0.000323000"/>
+   <phpunit:assertions count="0"/>
+  </attachments>
+  <result status="SUCCESSFUL"/>
+ </e:finished>
+ <e:finished id="3" time="2026-12-04T09:54:30.521892Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.021386093" memoryUsage="8095168" peakMemoryUsage="8112688" userCpuTime="0.017384000" systemCpuTime="0.003901000" cpuTime="0.021285000"/>
+  </attachments>
+ </e:finished>
+ <e:finished id="2" time="2026-12-04T09:54:30.521984Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.021942109" memoryUsage="8095224" peakMemoryUsage="8112688" userCpuTime="0.017918000" systemCpuTime="0.003901000" cpuTime="0.021819000"/>
+  </attachments>
+ </e:finished>
+ <e:finished id="1" time="2026-12-04T09:54:30.522099Z">
+  <attachments>
+   <phpunit:resourceUsage time="0.022509723" memoryUsage="8094904" peakMemoryUsage="8112688" userCpuTime="0.018448000" systemCpuTime="0.003943000" cpuTime="0.022391000"/>
+  </attachments>
+ </e:finished>
+ <e:finished id="0" time="2026-12-04T09:54:30.522325Z">
+  <attachments>
+   <phpunit:outcome status="completed" shellExitCode="2" time="2026-12-04T09:54:30.522325Z" duration="0.024">
+    <phpunit:tests run="13" assertions="4" errored="2" failed="2" skipped="3" incomplete="2" risky="2"/>
+    <phpunit:issuesTriggeredByTests errors="0" deprecations="0" notices="0" warnings="0" phpunitErrors="0" phpunitDeprecations="0" phpunitNotices="0" phpunitWarnings="0"/>
+    <phpunit:issuesTriggeredByTestRunner errors="0" deprecations="0" notices="0" warnings="0" phpunitErrors="0" phpunitDeprecations="1" phpunitNotices="0" phpunitWarnings="2"/>
+   </phpunit:outcome>
+  </attachments>
+ </e:finished>
+</e:events>
