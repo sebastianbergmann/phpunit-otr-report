@@ -29,6 +29,24 @@
         "platform": {
             "php": "8.5.12"
         },
+        "policy": {
+            "malware": {
+                "audit": "fail"
+            },
+            "advisories": {
+                "audit": "fail"
+            },
+            "abandoned": {
+                "audit": "fail"
+            },
+            "cooldown": {
+                "period": "7 days",
+                "ignore": {
+                    "phpunit/*": "First-party package",
+                    "sebastian/*": "First-party package"
+                }
+            }
+        },
         "classmap-authoritative": true,
         "optimize-autoloader": true,
         "sort-packages": true
