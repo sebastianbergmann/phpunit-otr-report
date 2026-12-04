@@ -272,6 +272,59 @@
             color: #744210
         }
 
+        .pill.run-completed {
+            background: #e2e8f0;
+            color: #2d3748
+        }
+
+        .pill.run-incomplete {
+            background: #fed7d7;
+            color: #742a2a
+        }
+
+        .receipt {
+            margin: .8em 0 0;
+            font-size: .9em
+        }
+
+        .receipt details {
+            margin: .4em 0 0
+        }
+
+        .receipt summary {
+            cursor: pointer;
+            color: var(--soft)
+        }
+
+        .receipt table {
+            border-collapse: collapse;
+            margin: .5em 0 0
+        }
+
+        .receipt th, .receipt td {
+            padding: .25em .9em .25em 0;
+            text-align: left;
+            vertical-align: top;
+            font-size: .92em
+        }
+
+        .receipt th {
+            font-weight: 600;
+            color: var(--soft);
+            white-space: nowrap
+        }
+
+        .receipt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: .92em;
+            word-break: break-all
+        }
+
+        .receipt .checksum {
+            color: var(--soft);
+            font-size: .88em
+        }
+
         details.result {
             border-top: 1px solid var(--line-soft);
             scroll-margin-top: 1em
@@ -547,6 +600,7 @@
 <div class="meta">
     <strong>{file}</strong> &middot; started {startedAt} &middot; total {totalTime} s
 </div>
+{receipt}
 <div class="summary">
     <div class="card">
         <div class="v">{total}</div>
@@ -576,6 +630,7 @@
         <div class="v">{issues}</div>
         <div class="l">issues</div>
     </div>
+{receiptCards}
 </div>
 <section>
 {classes}

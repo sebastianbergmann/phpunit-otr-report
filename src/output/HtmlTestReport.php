@@ -42,22 +42,25 @@ final readonly class HtmlTestReport
 
         $grouped = count($suites) > 1;
 
+        $receipt  = new HtmlReceipt;
         $template = new Template(__DIR__ . '/html/test_report.html');
 
         $template->setVar(
             [
-                'file'       => $this->escape($run->file()),
-                'startedAt'  => $this->escape($run->startedAt()->format('Y-m-d H:i:s')),
-                'totalTime'  => sprintf('%.6f', $run->totalTime()),
-                'total'      => (string) $run->resultCount(),
-                'successful' => (string) $run->countOf(TestStatus::Successful),
-                'failed'     => (string) $run->countOf(TestStatus::Failed),
-                'errored'    => (string) $run->countOf(TestStatus::Errored),
-                'aborted'    => (string) $run->countOf(TestStatus::Aborted),
-                'skipped'    => (string) $run->countOf(TestStatus::Skipped),
-                'issues'     => (string) $run->issueCount(),
-                'sidebar'    => $this->sidebar($suites, $testdox, $grouped),
-                'classes'    => $this->body($suites, $grouped),
+                'file'         => $this->escape($run->file()),
+                'startedAt'    => $this->escape($run->startedAt()->format('Y-m-d H:i:s')),
+                'totalTime'    => sprintf('%.6f', $run->totalTime()),
+                'receipt'      => $receipt->render($run),
+                'total'        => (string) $run->resultCount(),
+                'successful'   => (string) $run->countOf(TestStatus::Successful),
+                'failed'       => (string) $run->countOf(TestStatus::Failed),
+                'errored'      => (string) $run->countOf(TestStatus::Errored),
+                'aborted'      => (string) $run->countOf(TestStatus::Aborted),
+                'skipped'      => (string) $run->countOf(TestStatus::Skipped),
+                'issues'       => (string) $run->issueCount(),
+                'receiptCards' => $receipt->cards($run),
+                'sidebar'      => $this->sidebar($suites, $testdox, $grouped),
+                'classes'      => $this->body($suites, $grouped),
             ],
         );
 

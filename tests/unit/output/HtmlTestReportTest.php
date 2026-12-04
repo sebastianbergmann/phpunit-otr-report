@@ -22,8 +22,14 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(HtmlTestReport::class)]
+#[UsesClass(HtmlReceipt::class)]
+#[UsesClass(Invocation::class)]
 #[UsesClass(Issue::class)]
+#[UsesClass(IssueCounts::class)]
+#[UsesClass(Outcome::class)]
 #[UsesClass(PhptResult::class)]
+#[UsesClass(Receipt::class)]
+#[UsesClass(RunStatus::class)]
 #[UsesClass(TestMethodResult::class)]
 #[UsesClass(TestResult::class)]
 #[UsesClass(TestRun::class)]
@@ -460,6 +466,37 @@ final class HtmlTestReportTest extends TestCase
         $this->assertStringContainsString('Some&lt;Type&gt;', $html);
         $this->assertStringContainsString('&quot;quoted&quot; &amp; escaped', $html);
         $this->assertStringContainsString('message with &lt;tags&gt;', $html);
+    }
+
+    public function testDoesNotRenderAReceiptForATestRunWithoutReceipt(): void
+    {
+        $html = (new HtmlTestReport)->render($this->createTestRun([]));
+
+        $this->assertStringNotContainsString('<div class="receipt">', $html);
+        $this->assertStringNotContainsString('<div class="l">assertions</div>', $html);
+    }
+
+    public function testRendersTheReceiptOfATestRunBetweenItsMetaInformationAndItsSummary(): void
+    {
+        $receipt = new Receipt(
+            12345,
+            new Invocation('13.5.1', '8.5.12', '/path/to/project', [], null, null, [], [], null, null),
+            new Outcome(RunStatus::Stopped, 'failure', null, 1, 1.5, 3, 4, 0, 1, 0, 0, 0, new IssueCounts(0, 0, 0, 0, 0, 0, 0, 0), new IssueCounts(0, 0, 0, 0, 0, 0, 0, 0)),
+        );
+
+        $run = new TestRun('/path/to/run.xml', new DateTimeImmutable('2026-01-01T08:00:00.000000Z'), 0.01, [], [], [], [], $receipt);
+
+        $html = (new HtmlTestReport)->render($run);
+
+        $this->assertStringContainsString(
+            "total 0.010000 s\n</div>\n" . (new HtmlReceipt)->render($run) . "\n<div class=\"summary\">",
+            $html,
+        );
+
+        $this->assertStringContainsString(
+            "<div class=\"l\">issues</div>\n    </div>\n" . (new HtmlReceipt)->cards($run) . "\n</div>",
+            $html,
+        );
     }
 
     /**
