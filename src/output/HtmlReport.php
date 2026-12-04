@@ -10,8 +10,10 @@
 namespace PHPUnit\OtrReport;
 
 use const ENT_QUOTES;
+use function array_filter;
 use function array_key_last;
 use function array_map;
+use function array_reverse;
 use function array_slice;
 use function arsort;
 use function basename;
@@ -22,6 +24,12 @@ use SebastianBergmann\Template\Template;
 
 final readonly class HtmlReport
 {
+    /**
+     * What is shown for a test run without a receipt, which PHPUnit 13.5 and
+     * newer record.
+     */
+    private const string NOT_RECORDED = '–';
+
     public function render(TestRunCollection $runs): string
     {
         $runsArray = $runs->asArray();
@@ -33,11 +41,12 @@ final readonly class HtmlReport
         $nRuns      = count($runsArray);
         $latest     = $runsArray[array_key_last($runsArray)];
         $first      = $runsArray[0];
+        $reference  = $this->latestRunNotKnownToBeIncomplete($runsArray);
         $runLabels  = array_map(static fn (TestRun $run): string => $run->startedAt()->format('Y-m-d H:i'), $runsArray);
-        $totalTimes = array_map(static fn (TestRun $run): float => $run->totalTime(), $runsArray);
-        $testCounts = array_map(static fn (TestRun $run): float => $run->testCount(), $runsArray);
+        $totalTimes = array_map(static fn (TestRun $run): ?float => $run->isKnownToBeIncomplete() ? null : $run->totalTime(), $runsArray);
+        $testCounts = array_map(static fn (TestRun $run): ?int => $run->isKnownToBeIncomplete() ? null : $run->testCount(), $runsArray);
 
-        $latestTests = $latest->tests();
+        $latestTests = $reference->tests();
 
         arsort($latestTests);
 
@@ -52,10 +61,12 @@ final readonly class HtmlReport
                 'runs'            => (string) $nRuns,
                 'firstRun'        => $this->escape($first->startedAt()->format('Y-m-d')),
                 'latestRun'       => $this->escape($latest->startedAt()->format('Y-m-d')),
-                'latestTestCount' => (string) $latest->testCount(),
-                'latestTotalTime' => (new NumberFormatter)->format($latest->totalTime()),
+                'latestTestCount' => (string) $reference->testCount(),
+                'latestTotalTime' => (new NumberFormatter)->format($reference->totalTime()),
+                'incompleteRuns'  => $this->incompleteRuns($runsArray),
                 'totalTimeChart'  => $chart->render($totalTimes, $runLabels, 1040, 300, ' s'),
                 'testCountChart'  => $chart->render($testCounts, $runLabels, 1040, 240),
+                'issues'          => $this->issues($runsArray, $runLabels),
                 'slowestRows'     => $this->slowestRows($slowest, $runsArray, $nRuns),
                 'runRows'         => $this->runRows($runsArray),
             ],
@@ -102,12 +113,19 @@ final readonly class HtmlReport
         $rows     = '';
 
         foreach ($runs as $run) {
+            $receipt = $run->receipt();
+
             $template->setVar(
                 [
-                    'started'   => $this->escape($run->startedAt()->format('Y-m-d H:i:s')),
-                    'totalTime' => sprintf('%.3f', $run->totalTime()),
-                    'testCount' => (string) $run->testCount(),
-                    'file'      => $this->escape(basename($run->file())),
+                    'class'          => $run->isKnownToBeIncomplete() ? ' class="incomplete"' : '',
+                    'started'        => $this->escape($run->startedAt()->format('Y-m-d H:i:s')),
+                    'totalTime'      => sprintf('%.3f', $run->totalTime()),
+                    'testCount'      => (string) $run->testCount(),
+                    'status'         => $this->escape($receipt?->outcome()->status()->value ?? self::NOT_RECORDED),
+                    'shellExitCode'  => (string) ($receipt?->outcome()->shellExitCode() ?? self::NOT_RECORDED),
+                    'issues'         => (string) ($receipt?->outcome()->issues() ?? self::NOT_RECORDED),
+                    'phpunitVersion' => $this->escape($receipt?->invocation()->phpunitVersion() ?? self::NOT_RECORDED),
+                    'file'           => $this->escape(basename($run->file())),
                 ],
             );
 
@@ -115,6 +133,79 @@ final readonly class HtmlReport
         }
 
         return $rows;
+    }
+
+    /**
+     * The latest test run that completed, or about which nothing else is
+     * known. The latest test run when no test run completed.
+     *
+     * @param non-empty-list<TestRun> $runs
+     */
+    private function latestRunNotKnownToBeIncomplete(array $runs): TestRun
+    {
+        foreach (array_reverse($runs) as $run) {
+            if (!$run->isKnownToBeIncomplete()) {
+                return $run;
+            }
+        }
+
+        return $runs[array_key_last($runs)];
+    }
+
+    /**
+     * @param list<TestRun> $runs
+     */
+    private function incompleteRuns(array $runs): string
+    {
+        $incomplete = count(array_filter($runs, static fn (TestRun $run): bool => $run->isKnownToBeIncomplete()));
+
+        if ($incomplete === 0) {
+            return '';
+        }
+
+        return sprintf(
+            '<p class="note">%s not charted and not used as the latest run.</p>',
+            $incomplete === 1 ? '1 run that did not complete is' : $incomplete . ' runs that did not complete are',
+        );
+    }
+
+    /**
+     * The numbers of issues are only known for test runs that have a receipt,
+     * and they are only comparable for test runs that completed.
+     *
+     * @param list<TestRun> $runs
+     * @param list<string>  $runLabels
+     */
+    private function issues(array $runs, array $runLabels): string
+    {
+        $issues       = [];
+        $deprecations = [];
+
+        foreach ($runs as $run) {
+            $outcome = $run->isKnownToBeIncomplete() ? null : $run->receipt()?->outcome();
+
+            $issues[]       = $outcome?->issues();
+            $deprecations[] = $outcome?->deprecations();
+        }
+
+        $chart = new Chart;
+
+        $issuesChart = $chart->render($issues, $runLabels, 1040, 240);
+
+        if ($issuesChart === '') {
+            return '';
+        }
+
+        $template = new Template(__DIR__ . '/html/issues.html');
+
+        $template->setVar(
+            [
+                'issuesChart'       => $issuesChart,
+                'deprecationsChart' => $chart->render($deprecations, $runLabels, 1040, 240),
+            ],
+        );
+
+        return $template->render();
     }
 
     /**

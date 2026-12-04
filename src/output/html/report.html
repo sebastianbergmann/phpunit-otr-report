@@ -90,6 +90,15 @@
             max-width: 100%
         }
 
+        tr.incomplete td {
+            color: #c53030
+        }
+
+        .note {
+            color: #718096;
+            font-size: .9em
+        }
+
         .spark {
             vertical-align: middle;
             display: inline-block
@@ -120,6 +129,7 @@
         <div class="l">total (latest)</div>
     </div>
 </div>
+{incompleteRuns}
 <section>
     <h2>Total suite runtime</h2>
     {totalTimeChart}
@@ -128,6 +138,7 @@
     <h2>Test count</h2>
     {testCountChart}
 </section>
+{issues}
 <section>
     <h2>10 slowest tests (latest run)</h2>
     <table>
@@ -151,6 +162,10 @@
             <th>Started</th>
             <th class="num">Total (s)</th>
             <th class="num">Tests</th>
+            <th>Status</th>
+            <th class="num">Exit code</th>
+            <th class="num">Issues</th>
+            <th>PHPUnit</th>
             <th>File</th>
         </tr>
         </thead>

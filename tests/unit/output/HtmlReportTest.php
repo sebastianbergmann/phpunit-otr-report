@@ -23,7 +23,12 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(HtmlReport::class)]
 #[UsesClass(Chart::class)]
 #[UsesClass(DataSeries::class)]
+#[UsesClass(Invocation::class)]
+#[UsesClass(IssueCounts::class)]
 #[UsesClass(NumberFormatter::class)]
+#[UsesClass(Outcome::class)]
+#[UsesClass(Receipt::class)]
+#[UsesClass(RunStatus::class)]
 #[UsesClass(Sparkline::class)]
 #[UsesClass(TestRun::class)]
 #[UsesClass(TestRunCollection::class)]
@@ -104,8 +109,8 @@ final class HtmlReportTest extends TestCase
 
         $html = (new HtmlReport)->render($collection);
 
-        $this->assertStringContainsString('#c53030', $html);
-        $this->assertStringContainsString('#2f855a', $html);
+        $this->assertStringContainsString('<span style="color:#c53030;', $html);
+        $this->assertStringContainsString('<span style="color:#2f855a;', $html);
     }
 
     public function testOmitsTheDeltaWhenTheBaselineValueIsZero(): void
@@ -120,6 +125,162 @@ final class HtmlReportTest extends TestCase
         $this->assertStringNotContainsString('style="color:', (new HtmlReport)->render($collection));
     }
 
+    public function testRendersATrendReportForRunsWithAndWithoutReceipt(): void
+    {
+        $collection = TestRunCollection::fromArray(
+            [
+                $this->createTestRun('2026-01-01T10:00:00.000000Z', 1.1, ['Slow::a' => 1.0, 'Fast::b' => 0.1], '/path/run1.xml'),
+                $this->createTestRun('2026-01-02T10:00:00.000000Z', 2.7, ['Slow::a' => 2.0, 'Fast::b' => 0.2, 'New::c' => 0.5], '/path/run2.xml', $this->receipt(RunStatus::Completed, 0, new IssueCounts(1, 2, 0, 0, 0, 4, 0, 0), new IssueCounts(0, 8, 0, 0, 0, 16, 0, 32))),
+                $this->createTestRun('2026-01-03T10:00:00.000000Z', 0.4, ['Slow::a' => 0.3], '/path/run3.xml', $this->receipt(RunStatus::Interrupted, 130, new IssueCounts(0, 1, 0, 0, 0, 0, 0, 0), new IssueCounts(0, 0, 0, 0, 0, 0, 0, 0))),
+            ],
+        );
+
+        $this->assertSame(
+            $this->expectation('html/trends-with-receipts.html'),
+            (new HtmlReport)->render($collection),
+        );
+    }
+
+    public function testDoesNotChartRunsThatDidNotComplete(): void
+    {
+        $collection = TestRunCollection::fromArray(
+            [
+                $this->createTestRun('2026-01-01T10:00:00.000000Z', 4.0, ['Slow::a' => 1.0], '/path/run1.xml', $this->receipt(RunStatus::Completed)),
+                $this->createTestRun('2026-01-02T10:00:00.000000Z', 9.0, ['Slow::a' => 2.0, 'Fast::b' => 0.2], '/path/run2.xml', $this->receipt(RunStatus::Stopped)),
+            ],
+        );
+
+        $html = (new HtmlReport)->render($collection);
+
+        $this->assertStringContainsString('<title>4.00 s @ 2026-01-01 10:00</title>', $html);
+        $this->assertStringNotContainsString('<title>9.00 s @ 2026-01-02 10:00</title>', $html);
+        $this->assertStringContainsString('<title>1.00 @ 2026-01-01 10:00</title>', $html);
+        $this->assertStringNotContainsString('<title>2.00 @ 2026-01-02 10:00</title>', $html);
+        $this->assertStringNotContainsString('<title>0.0000 @ 2026-01-02 10:00</title>', $html);
+    }
+
+    public function testUsesTheLatestRunThatCompletedAsTheLatestRun(): void
+    {
+        $collection = TestRunCollection::fromArray(
+            [
+                $this->createTestRun('2026-01-01T10:00:00.000000Z', 4.0, ['Slow::a' => 1.0, 'Fast::b' => 0.1], '/path/run1.xml', $this->receipt(RunStatus::Completed)),
+                $this->createTestRun('2026-01-02T10:00:00.000000Z', 5.0, ['Slow::a' => 2.0, 'Fast::b' => 0.2, 'New::c' => 0.5], '/path/run2.xml', $this->receipt(RunStatus::Completed)),
+                $this->createTestRun('2026-01-03T10:00:00.000000Z', 9.0, ['Slow::a' => 3.0], '/path/run3.xml', $this->receipt(RunStatus::Crashed)),
+                $this->createTestRun('2026-01-04T10:00:00.000000Z', 0.0, [], '/path/run4.xml', $this->receipt(RunStatus::NotStarted)),
+            ],
+        );
+
+        $html = (new HtmlReport)->render($collection);
+
+        $this->assertStringContainsString("<div class=\"v\">2026-01-04</div>\n        <div class=\"l\">latest run</div>", $html);
+        $this->assertStringContainsString("<div class=\"v\">3</div>\n        <div class=\"l\">tests (latest)</div>", $html);
+        $this->assertStringContainsString("<div class=\"v\">5.00 s</div>\n        <div class=\"l\">total (latest)</div>", $html);
+        $this->assertStringContainsString('<td class="test">New::c</td>', $html);
+        $this->assertStringContainsString('<p class="note">2 runs that did not complete are not charted and not used as the latest run.</p>', $html);
+    }
+
+    public function testUsesTheLatestRunAsTheLatestRunWhenNoRunCompleted(): void
+    {
+        $collection = TestRunCollection::fromArray(
+            [
+                $this->createTestRun('2026-01-01T10:00:00.000000Z', 4.0, ['Slow::a' => 1.0, 'Fast::b' => 0.1], '/path/run1.xml', $this->receipt(RunStatus::Stopped)),
+                $this->createTestRun('2026-01-02T10:00:00.000000Z', 9.0, ['Slow::a' => 3.0], '/path/run2.xml', $this->receipt(RunStatus::Interrupted)),
+            ],
+        );
+
+        $html = (new HtmlReport)->render($collection);
+
+        $this->assertStringContainsString("<div class=\"v\">1</div>\n        <div class=\"l\">tests (latest)</div>", $html);
+        $this->assertStringContainsString("<div class=\"v\">9.00 s</div>\n        <div class=\"l\">total (latest)</div>", $html);
+        $this->assertStringNotContainsString('<h2>Issues</h2>', $html);
+    }
+
+    public function testSaysWhenASingleRunDidNotComplete(): void
+    {
+        $collection = TestRunCollection::fromArray(
+            [
+                $this->createTestRun('2026-01-01T10:00:00.000000Z', 4.0, ['Slow::a' => 1.0], '/path/run1.xml', $this->receipt(RunStatus::Completed)),
+                $this->createTestRun('2026-01-02T10:00:00.000000Z', 9.0, ['Slow::a' => 3.0], '/path/run2.xml', $this->receipt(RunStatus::TimeLimitExceeded)),
+            ],
+        );
+
+        $this->assertStringContainsString(
+            '<p class="note">1 run that did not complete is not charted and not used as the latest run.</p>',
+            (new HtmlReport)->render($collection),
+        );
+    }
+
+    public function testDoesNotSayThatRunsDidNotCompleteWhenAllRunsCompleted(): void
+    {
+        $collection = TestRunCollection::fromArray(
+            [
+                $this->createTestRun('2026-01-01T10:00:00.000000Z', 4.0, ['Slow::a' => 1.0], '/path/run1.xml', $this->receipt(RunStatus::Completed)),
+            ],
+        );
+
+        $html = (new HtmlReport)->render($collection);
+
+        $this->assertStringNotContainsString('class="note"', $html);
+        $this->assertStringNotContainsString('<tr class="incomplete">', $html);
+    }
+
+    public function testChartsTheIssuesAndTheDeprecationsOfRunsThatCompleted(): void
+    {
+        $collection = TestRunCollection::fromArray(
+            [
+                $this->createTestRun('2026-01-01T10:00:00.000000Z', 4.0, ['Slow::a' => 1.0], '/path/run1.xml'),
+                $this->createTestRun('2026-01-02T10:00:00.000000Z', 4.0, ['Slow::a' => 1.0], '/path/run2.xml', $this->receipt(RunStatus::Completed, 0, new IssueCounts(1, 2, 0, 0, 0, 4, 0, 0), new IssueCounts(0, 8, 0, 0, 0, 16, 0, 32))),
+                $this->createTestRun('2026-01-03T10:00:00.000000Z', 4.0, ['Slow::a' => 1.0], '/path/run3.xml', $this->receipt(RunStatus::Stopped, 1, new IssueCounts(64, 128, 0, 0, 0, 0, 0, 0), new IssueCounts(0, 0, 0, 0, 0, 0, 0, 0))),
+            ],
+        );
+
+        $html = (new HtmlReport)->render($collection);
+
+        $this->assertStringContainsString('<h2>Issues</h2>', $html);
+        $this->assertStringContainsString('<title>63.00 @ 2026-01-02 10:00</title>', $html);
+        $this->assertStringContainsString('<h2>Deprecations</h2>', $html);
+        $this->assertStringContainsString('<title>30.00 @ 2026-01-02 10:00</title>', $html);
+        $this->assertStringNotContainsString('<title>192 @ 2026-01-03 10:00</title>', $html);
+        $this->assertStringNotContainsString('<title>128 @ 2026-01-03 10:00</title>', $html);
+    }
+
+    public function testListsTheStatusTheShellExitCodeTheIssuesAndThePhpunitVersionOfEachRun(): void
+    {
+        $collection = TestRunCollection::fromArray(
+            [
+                $this->createTestRun('2026-01-01T10:00:00.000000Z', 4.0, ['Slow::a' => 1.0], '/path/run1.xml'),
+                $this->createTestRun('2026-01-02T10:00:00.000000Z', 4.0, ['Slow::a' => 1.0], '/path/run2.xml', $this->receipt(RunStatus::Completed, 0, new IssueCounts(1, 2, 0, 0, 0, 4, 0, 0), new IssueCounts(0, 8, 0, 0, 0, 16, 0, 32))),
+                $this->createTestRun('2026-01-03T10:00:00.000000Z', 4.0, ['Slow::a' => 1.0], '/path/run3.xml', $this->receipt(RunStatus::Stopped, 1)),
+            ],
+        );
+
+        $html = (new HtmlReport)->render($collection);
+
+        $this->assertStringContainsString('<tr><td>2026-01-01 10:00:00</td><td class="num">4.000</td><td class="num">1</td><td>–</td><td class="num">–</td><td class="num">–</td><td>–</td><td class="test">run1.xml</td></tr>', $html);
+        $this->assertStringContainsString('<tr><td>2026-01-02 10:00:00</td><td class="num">4.000</td><td class="num">1</td><td>completed</td><td class="num">0</td><td class="num">63</td><td>13.5.1</td><td class="test">run2.xml</td></tr>', $html);
+        $this->assertStringContainsString('<tr class="incomplete"><td>2026-01-03 10:00:00</td><td class="num">4.000</td><td class="num">1</td><td>stopped</td><td class="num">1</td><td class="num">0</td><td>13.5.1</td><td class="test">run3.xml</td></tr>', $html);
+    }
+
+    public function testEscapesThePhpunitVersionOfARun(): void
+    {
+        $receipt = new Receipt(
+            null,
+            new Invocation('<version>', null, '/path/to/project', [], null, null, [], [], null, null),
+            new Outcome(RunStatus::Completed, null, null, 0, 1.5, 1, 1, 0, 0, 0, 0, 0, new IssueCounts(0, 0, 0, 0, 0, 0, 0, 0), new IssueCounts(0, 0, 0, 0, 0, 0, 0, 0)),
+        );
+
+        $collection = TestRunCollection::fromArray(
+            [
+                $this->createTestRun('2026-01-01T10:00:00.000000Z', 4.0, ['Slow::a' => 1.0], '/path/run1.xml', $receipt),
+            ],
+        );
+
+        $html = (new HtmlReport)->render($collection);
+
+        $this->assertStringNotContainsString('<version>', $html);
+        $this->assertStringContainsString('<td>&lt;version&gt;</td>', $html);
+    }
+
     public function testRendersNothingForAnEmptyCollection(): void
     {
         $this->assertSame('', (new HtmlReport)->render(TestRunCollection::fromArray([])));
@@ -128,9 +289,33 @@ final class HtmlReportTest extends TestCase
     /**
      * @param array<non-empty-string, float> $tests
      */
-    private function createTestRun(string $startedAt, float $totalTime, array $tests, string $file): TestRun
+    private function createTestRun(string $startedAt, float $totalTime, array $tests, string $file, ?Receipt $receipt = null): TestRun
     {
-        return new TestRun($file, new DateTimeImmutable($startedAt), $totalTime, $tests, [], []);
+        return new TestRun($file, new DateTimeImmutable($startedAt), $totalTime, $tests, [], [], [], $receipt);
+    }
+
+    private function receipt(RunStatus $status, int $shellExitCode = 0, ?IssueCounts $issuesTriggeredByTests = null, ?IssueCounts $issuesTriggeredByTestRunner = null): Receipt
+    {
+        return new Receipt(
+            12345,
+            new Invocation('13.5.1', '8.5.12', '/path/to/project', [], null, null, [], [], null, null),
+            new Outcome(
+                $status,
+                null,
+                null,
+                $shellExitCode,
+                1.5,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                $issuesTriggeredByTests ?? new IssueCounts(0, 0, 0, 0, 0, 0, 0, 0),
+                $issuesTriggeredByTestRunner ?? new IssueCounts(0, 0, 0, 0, 0, 0, 0, 0),
+            ),
+        );
     }
 
     /**

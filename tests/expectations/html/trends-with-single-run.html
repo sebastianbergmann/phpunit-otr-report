@@ -90,6 +90,15 @@
             max-width: 100%
         }
 
+        tr.incomplete td {
+            color: #c53030
+        }
+
+        .note {
+            color: #718096;
+            font-size: .9em
+        }
+
         .spark {
             vertical-align: middle;
             display: inline-block
@@ -120,6 +129,7 @@
         <div class="l">total (latest)</div>
     </div>
 </div>
+
 <section>
     <h2>Total suite runtime</h2>
     <svg width="1040" height="300" viewBox="0 0 1040 300" class="chart"><line x1="70" y1="250.0" x2="1020" y2="250.0" stroke="#e2e8f0"/><text x="62" y="254.0" font-size="11" text-anchor="end" fill="#718096">0.0000 s</text><line x1="70" y1="192.5" x2="1020" y2="192.5" stroke="#e2e8f0"/><text x="62" y="196.5" font-size="11" text-anchor="end" fill="#718096">0.303 s</text><line x1="70" y1="135.0" x2="1020" y2="135.0" stroke="#e2e8f0"/><text x="62" y="139.0" font-size="11" text-anchor="end" fill="#718096">0.605 s</text><line x1="70" y1="77.5" x2="1020" y2="77.5" stroke="#e2e8f0"/><text x="62" y="81.5" font-size="11" text-anchor="end" fill="#718096">0.908 s</text><line x1="70" y1="20.0" x2="1020" y2="20.0" stroke="#e2e8f0"/><text x="62" y="24.0" font-size="11" text-anchor="end" fill="#718096">1.21 s</text><path d="M545.0,40.9" fill="none" stroke="#2b6cb0" stroke-width="1.5"/><circle cx="545.0" cy="40.9" r="3" fill="#2b6cb0"><title>1.10 s @ 2026-01-01 10:00</title></circle><text x="545.0" y="268" font-size="11" text-anchor="middle" fill="#718096">2026-01-01 10:00</text></svg>
@@ -128,6 +138,7 @@
     <h2>Test count</h2>
     <svg width="1040" height="240" viewBox="0 0 1040 240" class="chart"><line x1="70" y1="190.0" x2="1020" y2="190.0" stroke="#e2e8f0"/><text x="62" y="194.0" font-size="11" text-anchor="end" fill="#718096">0.0000</text><line x1="70" y1="147.5" x2="1020" y2="147.5" stroke="#e2e8f0"/><text x="62" y="151.5" font-size="11" text-anchor="end" fill="#718096">0.550</text><line x1="70" y1="105.0" x2="1020" y2="105.0" stroke="#e2e8f0"/><text x="62" y="109.0" font-size="11" text-anchor="end" fill="#718096">1.10</text><line x1="70" y1="62.5" x2="1020" y2="62.5" stroke="#e2e8f0"/><text x="62" y="66.5" font-size="11" text-anchor="end" fill="#718096">1.65</text><line x1="70" y1="20.0" x2="1020" y2="20.0" stroke="#e2e8f0"/><text x="62" y="24.0" font-size="11" text-anchor="end" fill="#718096">2.20</text><path d="M545.0,35.5" fill="none" stroke="#2b6cb0" stroke-width="1.5"/><circle cx="545.0" cy="35.5" r="3" fill="#2b6cb0"><title>2.00 @ 2026-01-01 10:00</title></circle><text x="545.0" y="208" font-size="11" text-anchor="middle" fill="#718096">2026-01-01 10:00</text></svg>
 </section>
+
 <section>
     <h2>10 slowest tests (latest run)</h2>
     <table>
@@ -153,11 +164,15 @@
             <th>Started</th>
             <th class="num">Total (s)</th>
             <th class="num">Tests</th>
+            <th>Status</th>
+            <th class="num">Exit code</th>
+            <th class="num">Issues</th>
+            <th>PHPUnit</th>
             <th>File</th>
         </tr>
         </thead>
         <tbody>
-        <tr><td>2026-01-01 10:00:00</td><td class="num">1.100</td><td class="num">2</td><td class="test">run1.xml</td></tr>
+        <tr><td>2026-01-01 10:00:00</td><td class="num">1.100</td><td class="num">2</td><td>–</td><td class="num">–</td><td class="num">–</td><td>–</td><td class="test">run1.xml</td></tr>
 
         </tbody>
     </table>
