@@ -105,6 +105,42 @@ final class TestMethodResultTest extends TestCase
         $this->assertSame('Does the thing', $result->prettifiedMethodName());
     }
 
+    public function testHasNoTagsByDefault(): void
+    {
+        $result = new TestMethodResult(
+            'Vendor\ExampleTest',
+            'test_one',
+            'test_one',
+            TestStatus::Successful,
+            '',
+            null,
+            [],
+            0.0,
+        );
+
+        $this->assertSame([], $result->tags());
+    }
+
+    public function testExposesItsTags(): void
+    {
+        $result = new TestMethodResult(
+            'Vendor\ExampleTest',
+            'test_one',
+            'test_one',
+            TestStatus::Successful,
+            '',
+            null,
+            [],
+            0.0,
+            null,
+            null,
+            null,
+            ['functional', 'ticket-1234'],
+        );
+
+        $this->assertSame(['functional', 'ticket-1234'], $result->tags());
+    }
+
     public function testIdentifiesAsTestMethod(): void
     {
         $result = new TestMethodResult(

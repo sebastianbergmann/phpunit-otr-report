@@ -144,18 +144,18 @@ final class HtmlTestReportTest extends TestCase
         $this->assertStringContainsString('<span class="time">0.003000 s</span>', $html);
     }
 
-    public function testRendersMultipleIssuePillsAsSummaryBadges(): void
+    public function testRendersOneIssuePillPerTypeAsSummaryBadges(): void
     {
         $run = $this->createTestRun(
             [
                 new TestMethodResult(
                     'Vendor\ExampleTest',
-                    'test_many_issues',
-                    'test_many_issues',
+                    'test_repeated_issues',
+                    'test_repeated_issues',
                     TestStatus::Successful,
                     '',
                     null,
-                    [new Issue('risky', 'r'), new Issue('deprecation', 'd')],
+                    [new Issue('deprecation', 'first'), new Issue('risky', 'r'), new Issue('deprecation', 'second')],
                     0.0,
                 ),
             ],
@@ -164,7 +164,67 @@ final class HtmlTestReportTest extends TestCase
         $html = (new HtmlTestReport)->render($run);
 
         $this->assertStringContainsString(
-            '<span class="pill issue">risky</span><span class="pill issue">deprecation</span>',
+            '<span class="method">test_repeated_issues</span><span class="pill issue">deprecation</span><span class="pill issue">risky</span><span class="time">',
+            $html,
+        );
+        $this->assertStringContainsString('<li><span class="pill issue">deprecation</span><span class="msg">first</span></li>', $html);
+        $this->assertStringContainsString('<li><span class="pill issue">deprecation</span><span class="msg">second</span></li>', $html);
+    }
+
+    public function testRendersTagPillsAsSummaryBadges(): void
+    {
+        $run = $this->createTestRun(
+            [
+                new TestMethodResult(
+                    'Vendor\ExampleTest',
+                    'test_tagged',
+                    'test_tagged',
+                    TestStatus::Successful,
+                    '',
+                    null,
+                    [],
+                    0.0,
+                    null,
+                    null,
+                    null,
+                    ['functional', 'ticket-1234'],
+                ),
+            ],
+        );
+
+        $html = (new HtmlTestReport)->render($run);
+
+        $this->assertStringContainsString(
+            '<span class="method">test_tagged</span><span class="pill tag">functional</span><span class="pill tag">ticket-1234</span><span class="time">',
+            $html,
+        );
+    }
+
+    public function testRendersTagPillsBeforeIssuePillsAsSummaryBadges(): void
+    {
+        $run = $this->createTestRun(
+            [
+                new TestMethodResult(
+                    'Vendor\ExampleTest',
+                    'test_tagged_with_issues',
+                    'test_tagged_with_issues',
+                    TestStatus::Successful,
+                    '',
+                    null,
+                    [new Issue('deprecation', 'first'), new Issue('risky', 'r'), new Issue('deprecation', 'second')],
+                    0.0,
+                    null,
+                    null,
+                    null,
+                    ['functional', 'ticket-1234'],
+                ),
+            ],
+        );
+
+        $html = (new HtmlTestReport)->render($run);
+
+        $this->assertStringContainsString(
+            '<span class="method">test_tagged_with_issues</span><span class="pill tag">functional</span><span class="pill tag">ticket-1234</span><span class="pill issue">deprecation</span><span class="pill issue">risky</span><span class="time">',
             $html,
         );
     }
@@ -455,6 +515,10 @@ final class HtmlTestReportTest extends TestCase
                     new Throwable('Some<Type>', false, '"quoted" & escaped'),
                     [new Issue('warning', 'message with <tags>')],
                     0.0,
+                    null,
+                    null,
+                    null,
+                    ['<b>tag</b>'],
                 ),
             ],
         );
@@ -466,6 +530,7 @@ final class HtmlTestReportTest extends TestCase
         $this->assertStringContainsString('Some&lt;Type&gt;', $html);
         $this->assertStringContainsString('&quot;quoted&quot; &amp; escaped', $html);
         $this->assertStringContainsString('message with &lt;tags&gt;', $html);
+        $this->assertStringContainsString('&lt;b&gt;tag&lt;/b&gt;', $html);
     }
 
     public function testDoesNotRenderAReceiptForATestRunWithoutReceipt(): void
