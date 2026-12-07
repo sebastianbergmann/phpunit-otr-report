@@ -13,6 +13,7 @@ use const ENT_QUOTES;
 use function array_map;
 use function array_pop;
 use function array_slice;
+use function array_unique;
 use function array_values;
 use function assert;
 use function basename;
@@ -221,6 +222,7 @@ final readonly class HtmlTestReport
                     'statusClass'  => $this->statusClass($result->status()),
                     'statusLabel'  => $result->status()->value,
                     'methodName'   => $this->escape($entry['methodDisplayName']),
+                    'tagPills'     => $this->tagPills($result),
                     'issuePills'   => $this->issuePills($result->issues()),
                     'time'         => $result->time() === null ? '' : sprintf('%.6f s', $result->time()),
                     'body'         => $hasDetails ? $this->resultBody($result) : '',
@@ -336,17 +338,37 @@ final readonly class HtmlTestReport
         return $body;
     }
 
+    private function tagPills(TestResult $result): string
+    {
+        if (!$result->isTestMethod()) {
+            return '';
+        }
+
+        $output = '';
+
+        /** @noinspection PhpPossiblePolymorphicInvocationInspection */
+        foreach ($result->tags() as $tag) {
+            $output .= sprintf(
+                '<span class="pill tag">%s</span>',
+                $this->escape($tag),
+            );
+        }
+
+        return $output;
+    }
+
     /**
      * @param list<Issue> $issues
      */
     private function issuePills(array $issues): string
     {
+        $types  = array_map(static fn (Issue $issue): string => $issue->type(), $issues);
         $output = '';
 
-        foreach ($issues as $issue) {
+        foreach (array_unique($types) as $type) {
             $output .= sprintf(
                 '<span class="pill issue">%s</span>',
-                $this->escape($issue->type()),
+                $this->escape($type),
             );
         }
 
