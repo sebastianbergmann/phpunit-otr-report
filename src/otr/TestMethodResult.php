@@ -37,21 +37,28 @@ final readonly class TestMethodResult extends TestResult
     private ?string $prettifiedMethodName;
 
     /**
-     * @param non-empty-string  $className
-     * @param non-empty-string  $methodName
-     * @param non-empty-string  $displayName
-     * @param list<Issue>       $issues
-     * @param ?non-empty-string $prettifiedClassName
-     * @param ?non-empty-string $prettifiedMethodName
-     * @param ?non-empty-string $suite
+     * @var list<non-empty-string>
      */
-    public function __construct(string $className, string $methodName, string $displayName, TestStatus $status, string $reason, ?Throwable $throwable, array $issues, ?float $time, ?string $prettifiedClassName = null, ?string $prettifiedMethodName = null, ?string $suite = null)
+    private array $tags;
+
+    /**
+     * @param non-empty-string       $className
+     * @param non-empty-string       $methodName
+     * @param non-empty-string       $displayName
+     * @param list<Issue>            $issues
+     * @param ?non-empty-string      $prettifiedClassName
+     * @param ?non-empty-string      $prettifiedMethodName
+     * @param ?non-empty-string      $suite
+     * @param list<non-empty-string> $tags
+     */
+    public function __construct(string $className, string $methodName, string $displayName, TestStatus $status, string $reason, ?Throwable $throwable, array $issues, ?float $time, ?string $prettifiedClassName = null, ?string $prettifiedMethodName = null, ?string $suite = null, array $tags = [])
     {
         $this->className            = $className;
         $this->methodName           = $methodName;
         $this->displayName          = $displayName;
         $this->prettifiedClassName  = $prettifiedClassName;
         $this->prettifiedMethodName = $prettifiedMethodName;
+        $this->tags                 = $tags;
 
         parent::__construct($status, $reason, $throwable, $issues, $time, $suite);
     }
@@ -102,6 +109,14 @@ final readonly class TestMethodResult extends TestResult
     public function prettifiedMethodName(): ?string
     {
         return $this->prettifiedMethodName;
+    }
+
+    /**
+     * @return list<non-empty-string>
+     */
+    public function tags(): array
+    {
+        return $this->tags;
     }
 
     public function isTestMethod(): true
