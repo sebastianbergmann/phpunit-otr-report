@@ -306,6 +306,24 @@ final class OtrReaderTest extends TestCase
         $this->assertSame('Error', $error->prettifiedMethodName());
     }
 
+    public function testReadsTheTagsOfATest(): void
+    {
+        $run = (new OtrReader)->read($this->fixture('raytracer.xml'));
+
+        $result = $this->findByMethod($run, 'test_can_map_Canvas_to_ANSI_string');
+
+        $this->assertSame(['canvas', 'small'], $result->tags());
+    }
+
+    public function testIgnoresEmptyTags(): void
+    {
+        $run = (new OtrReader)->read($this->fixture('empty-tag.xml'));
+
+        $result = $this->findByMethod($run, 'test_alpha');
+
+        $this->assertSame(['first', 'second'], $result->tags());
+    }
+
     public function testIgnoresStartedNodesWhoseOnlySourceIsANonPhptFile(): void
     {
         $run = (new OtrReader)->read($this->fixture('non-phpt-file-source.xml'));
