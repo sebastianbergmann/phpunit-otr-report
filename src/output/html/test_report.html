@@ -272,6 +272,12 @@
             color: #744210
         }
 
+        .pill.tag {
+            background: #bee3f8;
+            color: #2a4365;
+            text-transform: none
+        }
+
         .pill.run-completed {
             background: #e2e8f0;
             color: #2d3748
@@ -338,6 +344,7 @@
             cursor: pointer;
             padding: .45em .9em .45em 2em;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: .6em;
             list-style: none;
@@ -375,7 +382,9 @@
 
         .method {
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            flex: 1
+            flex: 1;
+            min-width: 40%;
+            overflow-wrap: anywhere
         }
 
         .time {

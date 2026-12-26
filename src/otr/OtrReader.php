@@ -112,7 +112,7 @@ final readonly class OtrReader
             }
         }
 
-        /** @var array<string, array{kind: 'method', className: non-empty-string, methodName: non-empty-string, displayName: non-empty-string, name: non-empty-string, prettifiedClassName: ?non-empty-string, prettifiedMethodName: ?non-empty-string}|array{kind: 'phpt', path: non-empty-string, name: non-empty-string}> $tests */
+        /** @var array<string, array{kind: 'method', className: non-empty-string, methodName: non-empty-string, displayName: non-empty-string, name: non-empty-string, prettifiedClassName: ?non-empty-string, prettifiedMethodName: ?non-empty-string, tags: list<non-empty-string>}|array{kind: 'phpt', path: non-empty-string, name: non-empty-string}> $tests */
         $tests = [];
 
         $startedNodes = $xpath->query('//e:started[.//phpunit:methodSource]');
@@ -157,6 +157,7 @@ final readonly class OtrReader
                 'name'                 => $className . '::' . $displayName,
                 'prettifiedClassName'  => $prettifiedClassName,
                 'prettifiedMethodName' => $prettifiedMethodName,
+                'tags'                 => $this->tags($xpath, $started),
             ];
         }
 
@@ -310,6 +311,7 @@ final readonly class OtrReader
                     $test['prettifiedClassName'],
                     $test['prettifiedMethodName'],
                     $suite,
+                    $test['tags'],
                 );
             }
         }
@@ -473,6 +475,24 @@ final readonly class OtrReader
         }
 
         return $values;
+    }
+
+    /**
+     * @return list<non-empty-string>
+     */
+    private function tags(DOMXPath $xpath, DOMElement $started): array
+    {
+        $tags = [];
+
+        foreach ($this->values($xpath, './core:metadata/core:tags/core:tag', $started) as $tag) {
+            if ($tag === '') {
+                continue;
+            }
+
+            $tags[] = $tag;
+        }
+
+        return $tags;
     }
 
     /**
